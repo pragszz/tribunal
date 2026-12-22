@@ -1,0 +1,64 @@
+:root {
+  --ink: #1d2126;
+  --muted: #59616b;
+  --line: #c3c9d0;
+  --page: #f4f5f7;
+  --accent: #234a6b;
+  --error: #a3211b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+header { background: var(--ink); padding: 0.9rem 1.25rem; }
+header a { color: #fff; font-weight: 600; text-decoration: none; }
+
+main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 0.75rem; text-wrap: balance; }
+.intro { color: var(--muted); margin: 0 0 2rem; }
+
+.field { margin-bottom: 1.4rem; }
+label, dt { display: block; font-weight: 600; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 0; }
+.message { color: var(--error); font-weight: 600; margin: 0; }
+
+input, textarea {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+textarea { resize: vertical; }
+.invalid input, .invalid textarea { border: 2px solid var(--error); }
+
+.errors { border: 2px solid var(--error); border-radius: 4px; background: #fff; padding: 1rem 1.25rem; margin-bottom: 2rem; }
+.errors h2 { font-size: 1.1rem; margin: 0 0 0.4rem; }
+.errors ul { margin: 0; padding-left: 1.2rem; }
+.errors a { color: var(--error); }
+
+button {
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.75rem 1.4rem;
+}
+button:hover { background: #18364f; }
+:focus-visible { outline: 3px solid #d08a00; outline-offset: 2px; }
+
+dd { margin: 0.2rem 0 1.2rem; overflow-wrap: anywhere; }
+dd ul { margin: 0; padding-left: 1.2rem; }

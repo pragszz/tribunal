@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if errors %}Error: {% endif %}Charge sheet · The Tribunal{% endblock %}
+{% block content %}
+<h1>Was Jon Snow justified in killing Daenerys Targaryen?</h1>
+<p class="intro">Four advocates will argue the case and three judges will rule on it separately. The final judgment is yours. Start by checking the charge sheet.</p>
+
+{% if errors %}
+<section class="errors" role="alert" aria-labelledby="errors-title">
+  <h2 id="errors-title">The charge sheet is incomplete</h2>
+  <ul>
+    {% for name, message in errors.items() %}<li><a href="#{{ name }}">{{ message }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<form method="post" action="/charge-sheet" novalidate>
+  {% for field in fields %}
+  {% set name = field.name %}
+  {% set described = [] %}
+  {% if field.kind == "list" %}{% set _ = described.append(name ~ "-hint") %}{% endif %}
+  {% if name in errors %}{% set _ = described.append(name ~ "-error") %}{% endif %}
+  <div class="field{% if name in errors %} invalid{% endif %}">
+    <label for="{{ name }}">{{ field.label }}</label>
+    {% if field.kind == "list" %}<p class="hint" id="{{ name }}-hint">Write one item on each line.</p>{% endif %}
+    {% if name in errors %}<p class="message" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+    {% if field.kind == "line" %}
+    <input id="{{ name }}" name="{{ name }}" value="{{ values.get(name, '') }}" required{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}{% if name in errors %} aria-invalid="true"{% endif %}>
+    {% else %}
+    <textarea id="{{ name }}" name="{{ name }}" rows="{{ 12 if field.kind == 'list' else 3 }}" required{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}{% if name in errors %} aria-invalid="true"{% endif %}>
+{{ values.get(name, '') }}</textarea>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p class="verdicts">Each judge must choose <strong>{{ verdicts | join("</strong> or <strong>" | safe) }}</strong>. This cannot be changed.</p>
+  <button type="submit">Submit charge sheet</button>
+</form>
+{% endblock %}

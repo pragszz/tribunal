@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Charge sheet accepted · The Tribunal{% endblock %}
+{% block content %}
+<h1>Charge sheet accepted</h1>
+<p class="intro">The charge sheet is complete. The advocates and judges are not built yet, so no trial has started and nothing has been saved.</p>
+<dl>
+  {% for field in fields %}
+  <dt>{{ field.label }}</dt>
+  <dd>
+    {% if field.kind == "list" %}
+    <ul>{% for item in sheet[field.name] %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% else %}{{ sheet[field.name] }}{% endif %}
+  </dd>
+  {% endfor %}
+</dl>
+{% endblock %}

@@ -6,15 +6,29 @@ Four AI advocates argue the case and three AI judges rule on it separately. Thei
 
 ## Status
 
-The specification is written and the app has not been built yet. The plan is in section 11 of the [specification](docs/SPEC.md).
+The charge sheet form works. The advocates, judges and results are not built yet. The plan is in section 11 of the [specification](docs/SPEC.md).
 
-## Planned stack
+## Stack
 
-Python, FastAPI and SQLite, with models reached through OpenRouter.
+Python and FastAPI. SQLite and models reached through OpenRouter will be added in later build turns.
 
 ## How to run it
 
-Instructions will be added with the first build turn.
+You need Python 3.11 or later. In the project folder, run:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --reload
+```
+
+Then open http://127.0.0.1:8000. No API key is needed yet.
+
+To run the tests:
+
+```bash
+.venv/bin/pytest
+```
 
 ## Documents
 

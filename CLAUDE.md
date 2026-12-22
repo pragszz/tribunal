@@ -35,8 +35,6 @@ Do not add a framework, database or service without asking.
 
 ## Commands
 
-These work once build turn 1 has created `requirements.txt` and `app/`.
-
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -55,4 +53,4 @@ python3 -m venv .venv
 
 ## Current state
 
-The specification and context are written. No application code exists yet. Next is build turn 1 in section 11 of the specification.
+Build turn 1 is done: the app skeleton, the charge sheet format and the prefilled form, with tests. Nothing is saved and no model is called yet. Next is build turn 2 in section 11 of the specification.

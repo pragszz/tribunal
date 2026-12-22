@@ -1,0 +1,58 @@
+# The Tribunal: context for the coding agent
+
+A web app in which 4 advocates argue and 3 judges rule separately on whether Jon Snow was justified in killing Daenerys Targaryen. The user makes the final judgment.
+
+Read `docs/SPEC.md` before any change. It is the source of truth. If a request conflicts with it, stop and ask.
+
+## Firm rules
+
+1. Never combine, count, average or summarise the verdicts.
+2. Never show a failure as a verdict, and never fill in a default verdict.
+3. Never give a judge another judge's ruling, or an advocate another advocate's speech.
+4. Never send the user's first verdict to an agent.
+5. Never show rulings from a failed run.
+6. Never commit or log an API key. Read it from `OPENROUTER_API_KEY`.
+7. Only the OpenRouter client module may contact a model. Tests use a fake client and make no network calls.
+
+## Stack
+
+- Python 3.11 or later, FastAPI, SQLite
+- Pages served by the same FastAPI server
+- pytest for tests
+
+Do not add a framework, database or service without asking.
+
+## Planned layout
+
+| Path | Purpose |
+|---|---|
+| `app/` | Server, formats, workflow, storage and OpenRouter client |
+| `app/profiles/` | One text file for each of the 7 agent profiles |
+| `app/static/`, `app/templates/` | Pages and styling |
+| `tests/` | Tests |
+| `docs/SPEC.md` | Specification |
+| `docs/AUDIT.md` | Record of every agent run |
+
+## Commands
+
+These work once build turn 1 has created `requirements.txt` and `app/`.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --reload
+.venv/bin/pytest
+```
+
+## How we work
+
+1. The project owner commits before every agent run. Do not run git commands unless asked.
+2. Show a short plan before writing code, and build only the turn that was requested.
+3. Write tests for each requirement, including the ways it can fail.
+4. Run all tests and report the real result, including failures.
+5. Add an entry to `docs/AUDIT.md`: request, changes, checks and open problems.
+6. If a decision changes, update `docs/SPEC.md` and its change table in the same turn.
+
+## Current state
+
+The specification and context are written. No application code exists yet. Next is build turn 1 in section 11 of the specification.

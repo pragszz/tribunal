@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.1 · 22 December 2026 · Case TRB-JS-001
+Version 0.2 · 23 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -193,20 +193,32 @@ Further checks for this design:
 
 ## 11. Build order
 
-**Checkpoint, 22 December, 12:00**
+The project owner commits after each turn, before the next one starts.
+
+**22 December**
 
 1. App skeleton, charge sheet format and prefilled form, with tests
+
+**23 December**
+
 2. Advocate and judge formats, with tests and no model calls
+3. Workflow
+   - 3a: the 7 agent profiles and their prompts
+   - 3b: the workflow, database and every failure path, with a fake model client
+4. First verdict, results screen and the user's final judgment
 
-**Final, 24 December, 23:59**
+**24 December, due 23:59**
 
-3. Workflow with a fake model client, including every failure path
-4. Results screen and the user's judgments
-5. OpenRouter client, call log and daily limit
-6. Deployment, review of a real run, and final audit trail
+5. OpenRouter
+   - 5a: the client, call log and first real run
+   - 5b: daily run limit and text length limits
+6. Final version
+   - 6a: deployment
+   - 6b: review of a real run, and final audit trail
 
 ## 12. Changes to this specification
 
 | Version | Date | Change | Why |
 |---|---|---|---|
 | 0.1 | 22 December 2026 | First version | Written backwards from the finished results screen |
+| 0.2 | 23 December 2026 | Build order split into smaller turns with dates, and turn 2 moved from the checkpoint to 23 December | Turn 2 was not built before the checkpoint, and smaller turns are easier to review |

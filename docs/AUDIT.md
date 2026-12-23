@@ -73,6 +73,43 @@ This project uses Claude Code.
 - There is no limit on text length yet. One is needed before the app makes paid model calls.
 - The tests show 1 deprecation warning from a library. It does not affect the results.
 
+## Entry 2: build turn 2, advocate and judge formats
+
+**Date and agent:** 23 December 2026, Claude Code
+**Commit before the run:** `Added frontend template and charge sheet`
+
+**Request:** Plan the remaining turns so that the commits follow the real days of work, then build turn 2.
+
+**Specification sections:** 6 (advocate and judge output), 7 (no default verdict), 10 (requirement 3), 11 (new build order)
+
+**Changes**
+
+- `app/outputs.py`: the 2 formats, and a function that reads a model's reply or lists what is wrong with it
+- `tests/test_outputs.py`: tests
+- `docs/SPEC.md`: version 0.2, with the new build order
+- `CLAUDE.md`: current state
+
+**Design choices**
+
+- Agents reply in JSON, so that code can check every field.
+- Each argument and reason has a separate field for its facts, so that a person can compare them with the charge sheet.
+- A reply with an unknown field is rejected, so a judge cannot add a combined verdict.
+- A reply with the same field twice is rejected, so the app never chooses between 2 verdicts.
+- Nothing in a reply is repaired, except that a code block around the JSON is removed.
+
+**Checks and results**
+
+- 131 automated tests passed, 83 of them new.
+- 7 faults were added on purpose, one at a time, to a temporary copy of the code. The tests caught all 7. They included a default verdict and a closing of 121 words.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- The check for 1 sentence is a simple rule. It can wrongly reject a sentence that contains an abbreviation such as "St. Paul".
+- Code cannot check whether the facts given are true. A person reviews that in turn 6b.
+- The retry after a bad reply is part of turn 3b.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

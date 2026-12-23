@@ -53,4 +53,4 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turn 1 is done: the app skeleton, the charge sheet format and the prefilled form, with tests. Nothing is saved and no model is called yet. Next is build turn 2 in section 11 of the specification.
+Build turns 1 and 2 are done: the prefilled charge sheet form, and the advocate and judge formats in `app/outputs.py`, with tests. Nothing is saved and no model is called yet. Next is build turn 3a in section 11 of the specification.

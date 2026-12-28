@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.6 · 28 December 2026 · Case TRB-JS-001
+Version 0.7 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -177,6 +177,7 @@ Left open to the coding agent: the internal structure of modules, the styling, a
 - The models are mid-priced and, for version 2, come from 7 different companies. [Decided]
 - If a model is unavailable, the run fails. The app never replaces it with another model, because that would change which version was run.
 - The call log records the model that OpenRouter reports for each reply.
+- Every call uses the same settings: a JSON reply, low reasoning effort, and at most 8,000 output tokens including reasoning. A model that does not offer low effort may reason more than the others.
 
 ### Access, cost and secrets
 
@@ -257,3 +258,4 @@ The project owner commits after each turn, before the next one starts.
 | 0.4 | 28 December 2026 | Added the type of judgment and the note to the judges to the charge sheet, and stated how prompts are built | The official charge sheet contains both, and every participant must receive the same one |
 | 0.5 | 28 December 2026 | Stated when rulings are saved, and that remaining calls stop after a failure | Decided while building the workflow |
 | 0.6 | 28 December 2026 | Added sample mode, and stated that a judgment is saved once and a failed run can be repeated in either version | Decided while building the pages |
+| 0.7 | 28 December 2026 | Stated the settings used for every model call | Needed to connect real models with the same settings in both versions |

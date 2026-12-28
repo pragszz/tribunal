@@ -5,6 +5,7 @@ If any participant fails, the whole run fails and the calls still going are stop
 
 import asyncio
 import logging
+import time
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -17,7 +18,7 @@ from app.participants import (
     advocate_prompt,
     judge_prompt,
 )
-from app.store import Store
+from app.store import Call, Store
 
 TIME_LIMIT = 90.0  # seconds for 1 model call
 ATTEMPTS = 2  # the first reply, and 1 more if its format is wrong
@@ -28,6 +29,14 @@ log = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class Reply:
     text: str
+    model: str | None = None  # the model that answered, as reported by OpenRouter
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cost: float | None = None  # in US dollars
+
+
+class ModelError(Exception):
+    """A model call failed. The message is saved, so it must never contain a secret."""
 
 
 class ModelClient(Protocol):
@@ -51,6 +60,8 @@ def _ask_again(messages: list[Message], reply: str, problems: list[str]) -> list
 
 
 async def _ask(
+    store: Store,
+    run_id: str,
     client: ModelClient,
     participant: Participant,
     model: str,
@@ -59,20 +70,47 @@ async def _ask(
     time_limit: float,
 ) -> Output:
     request = messages
-    for _ in range(ATTEMPTS):
+    for attempt in range(1, ATTEMPTS + 1):
+        started = time.monotonic()
+
+        def record(result: str, reply: Reply = Reply("")) -> None:
+            call = Call(
+                participant=participant.key,
+                attempt=attempt,
+                model=model,
+                reported_model=reply.model,
+                seconds=round(time.monotonic() - started, 1),
+                input_tokens=reply.input_tokens,
+                output_tokens=reply.output_tokens,
+                cost=reply.cost,
+                result=result,
+            )
+            store.log_call(run_id, call)
+
         try:
             async with asyncio.timeout(time_limit):
                 reply = await client.complete(model, request)
+        except asyncio.CancelledError:
+            record("stopped")
+            raise
         except TimeoutError:
+            record("too slow")
             raise ParticipantFailed(participant, "took too long to answer.") from None
         except Exception as error:
-            # Only the kind of error is logged: its text could contain a secret.
-            log.warning("Model call failed: %s, %s", participant.key, type(error).__name__)
+            # Other errors are logged by kind only: their text could contain a secret.
+            kind = str(error) if isinstance(error, ModelError) else type(error).__name__
+            record(f"error: {kind}")
+            log.warning("Model call failed: %s, %s", participant.key, kind)
             raise ParticipantFailed(participant, "could not answer: the model call failed.") from None
         try:
-            return parse_reply(reply.text, output)
+            answer = parse_reply(reply.text, output)
         except FormatError as error:
+            record("wrong format", reply)
+            log.warning("Wrong format: %s, %s", participant.key, error)
             request = _ask_again(messages, reply.text, error.problems)
+        else:
+            record("ok", reply)
+            return answer
     raise ParticipantFailed(participant, "did not answer in the required format, even after a retry.")
 
 
@@ -102,7 +140,7 @@ async def _run_stages(store: Store, client: ModelClient, run_id: str, time_limit
         store.set_status(run_id, advocate.key, "working")
         model = run.parts[advocate.key].model
         prompt = advocate_prompt(advocate, sheet)
-        speech = await _ask(client, advocate, model, prompt, Speech, time_limit)
+        speech = await _ask(store, run_id, client, advocate, model, prompt, Speech, time_limit)
         store.save_speech(run_id, advocate.key, speech)
         speeches[advocate.key] = speech
 
@@ -110,7 +148,9 @@ async def _run_stages(store: Store, client: ModelClient, run_id: str, time_limit
         store.set_status(run_id, judge.key, "working")
         model = run.parts[judge.key].model
         prompt = judge_prompt(judge, sheet, speeches)
-        rulings[judge.key] = await _ask(client, judge, model, prompt, Ruling, time_limit)
+        rulings[judge.key] = await _ask(
+            store, run_id, client, judge, model, prompt, Ruling, time_limit
+        )
         # The ruling itself is saved only when all 3 are ready.
         store.set_status(run_id, judge.key, "done")
 

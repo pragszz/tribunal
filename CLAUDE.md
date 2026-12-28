@@ -57,7 +57,7 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1 to 4 are done. The specification is at version 0.6.
+Build turns 1 to 5a are done. The specification is at version 0.7.
 
 | Part | File |
 |---|---|
@@ -68,6 +68,7 @@ Build turns 1 to 4 are done. The specification is at version 0.6.
 | Workflow | `app/workflow.py` |
 | Database | `app/store.py` |
 | Pages | `app/main.py`, `app/templates/`, `app/static/` |
+| OpenRouter client | `app/openrouter.py`, the only module that contacts a model |
 | Sample mode | `app/sample.py`, on only with `TRIBUNAL_SAMPLE_MODE=1` |
 
-No real model is called yet, so outside sample mode a trial cannot start. Next is build turn 5a in section 11 of the specification: the OpenRouter client.
+Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. Next is build turn 5b in section 11 of the specification: the daily run limit and text length limits.

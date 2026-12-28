@@ -8,7 +8,7 @@ import secrets
 import sqlite3
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -40,6 +40,19 @@ CREATE TABLE IF NOT EXISTS parts (
     output TEXT,
     PRIMARY KEY (run_id, participant)
 );
+CREATE TABLE IF NOT EXISTS calls (
+    id INTEGER PRIMARY KEY,
+    run_id TEXT NOT NULL REFERENCES runs (id),
+    participant TEXT NOT NULL,
+    attempt INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    reported_model TEXT,
+    seconds REAL NOT NULL,
+    input_tokens INTEGER,
+    output_tokens INTEGER,
+    cost REAL,
+    result TEXT NOT NULL
+);
 """
 
 INTERRUPTED = "The server restarted during the run."
@@ -49,6 +62,21 @@ INTERRUPTED = "The server restarted during the run."
 class Part:
     model: str
     status: str
+
+
+@dataclass(frozen=True)
+class Call:
+    """1 model call. Unknown amounts stay None: a stopped call may still cost money."""
+
+    participant: str
+    attempt: int
+    model: str
+    reported_model: str | None
+    seconds: float
+    input_tokens: int | None
+    output_tokens: int | None
+    cost: float | None
+    result: str
 
 
 @dataclass(frozen=True)
@@ -141,6 +169,21 @@ class Store:
                 "UPDATE parts SET status = ? WHERE run_id = ? AND participant = ?",
                 (status, run_id, participant),
             )
+
+    def log_call(self, run_id: str, call: Call) -> None:
+        values = asdict(call)
+        with self._open() as db:
+            db.execute(
+                f"INSERT INTO calls (run_id, {', '.join(values)})"
+                f" VALUES (?{', ?' * len(values)})",
+                (run_id, *values.values()),
+            )
+
+    def calls(self, run_id: str) -> list[Call]:
+        names = ", ".join(field.name for field in fields(Call))
+        with self._open() as db:
+            rows = db.execute(f"SELECT {names} FROM calls WHERE run_id = ? ORDER BY id", (run_id,))
+            return [Call(**row) for row in rows]
 
     def save_speech(self, run_id: str, advocate: str, speech: Speech) -> None:
         with self._open() as db:

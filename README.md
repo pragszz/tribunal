@@ -6,11 +6,11 @@ Four AI advocates argue the case and three AI judges rule on it separately. Thei
 
 ## Status
 
-The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It is not connected to real models yet, so for now it runs only in sample mode, with placeholder text. The plan is in section 11 of the [specification](docs/SPEC.md).
+The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It uses real models through OpenRouter. There is no daily limit on trials yet, and the app is not online yet. The plan is in section 11 of the [specification](docs/SPEC.md).
 
 ## Stack
 
-Python and FastAPI. Trials are saved in SQLite. Models reached through OpenRouter will be added in the next build turn.
+Python and FastAPI. Trials are saved in SQLite. Models are reached through OpenRouter.
 
 ## How to run it
 
@@ -22,7 +22,19 @@ python3 -m venv .venv
 TRIBUNAL_SAMPLE_MODE=1 .venv/bin/uvicorn app.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000. No API key is needed in sample mode.
+Then open http://127.0.0.1:8000. This is sample mode, which shows placeholder text and needs no API key.
+
+To run real trials, create a file called `.env` with your own OpenRouter key. Git ignores this file.
+
+```
+OPENROUTER_API_KEY=your-key-here
+```
+
+Then start the app without sample mode. Each trial costs money.
+
+```bash
+.venv/bin/uvicorn app.main:app
+```
 
 To run the tests:
 

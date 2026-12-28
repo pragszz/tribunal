@@ -265,6 +265,64 @@ This project uses Claude Code.
 - Anyone with a trial's address can open it and save its final judgment.
 - There is no limit on text length or on runs per day yet. That is turn 5b.
 
+## Entry 7: build turn 5a, OpenRouter and the first real trials
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `73b2257`, `Add trial pages, results and user judgment`
+
+**Request:** Connect OpenRouter and run 1 real trial of each version, at an expected cost of about $0.25.
+
+**Specification sections:** 7 (failure), 8 (boundaries, models and secrets), 10 (requirements 2 and 3)
+
+**Changes**
+
+- `app/openrouter.py`: the only module that contacts a model
+- `app/workflow.py`, `app/store.py`: a log of every model call
+- `app/main.py`: uses real models when a key is present
+- `tests/test_openrouter.py`, `tests/conftest.py`: tests. Any attempt by a test to reach the network now fails that test.
+- `docs/SPEC.md` version 0.7, `README.md` and `CLAUDE.md`
+
+**Design choices**
+
+- A request names 1 model and gives no list of substitutes.
+- All 7 participants use the same settings in both versions.
+- The call log and error messages never contain the key.
+
+**Checks and results**
+
+- All 304 automated tests pass.
+- 8 faults were added on purpose to temporary copies of the code. The tests caught all of them.
+- Both real trials completed. Every reply had the right format at the first attempt.
+
+| Version | Participant | Model reported | Time | Output tokens | Cost |
+|---|---|---|---|---|---|
+| 1 | jon-snow | `openai/gpt-6.1-terra` | 11 s | 567 | $0.0052 |
+| 1 | tyrion-lannister | `openai/gpt-6.1-terra` | 12 s | 552 | $0.0051 |
+| 1 | daenerys-targaryen | `openai/gpt-6.1-terra` | 11 s | 523 | $0.0049 |
+| 1 | grey-worm | `openai/gpt-6.1-terra` | 10 s | 516 | $0.0048 |
+| 1 | judge-a | `openai/gpt-6.1-terra` | 14 s | 575 | $0.0078 |
+| 1 | judge-b | `openai/gpt-6.1-terra` | 10 s | 468 | $0.0073 |
+| 1 | judge-c | `openai/gpt-6.1-terra` | 13 s | 513 | $0.0075 |
+| 2 | jon-snow | `meta/muse-spark-1.3` | 6 s | 1099 | $0.0070 |
+| 2 | tyrion-lannister | `x-ai/grok-4.7` | 12 s | 794 | $0.0094 |
+| 2 | daenerys-targaryen | `mistralai/mistral-large-4-0` | 58 s | 6897 | $0.0158 |
+| 2 | grey-worm | `qwen/qwen4-max` | 17 s | 946 | $0.0067 |
+| 2 | judge-a | `openai/gpt-6.1-terra` | 13 s | 530 | $0.0082 |
+| 2 | judge-b | `google/gemini-4-hydrogen` | 9 s | 1115 | $0.0154 |
+| 2 | judge-c | `anthropic/claude-sonnet-5.6` | 14 s | 1556 | $0.0290 |
+
+Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
+
+- The agent read both transcripts. The participants followed their profiles, labelled guesses as guesses, and used the charge sheet or the TV series. This does not replace the project owner's review in turn 6b.
+- These 2 trials used "JUSTIFIED" as the first verdict only because the form needs one. It is not the project owner's opinion.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- `mistralai/mistral-large-4-0` took 58 of its 90 seconds and used 6,897 of 8,000 output tokens. It offers only high reasoning effort or none, so it reasons more than the others. A longer reply would fail a version 2 run.
+- 1 trial of each version is too few to say how often a run fails.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

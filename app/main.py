@@ -19,6 +19,7 @@ from app.charge_sheet import (
     load_default,
     to_form,
 )
+from app.openrouter import OpenRouterClient, read_key
 from app.participants import ADVOCATES, JUDGES, PARTICIPANTS
 from app.sample import SampleClient, sample_models
 from app.store import JudgmentRefused, Run, RunNotFound, Store
@@ -202,4 +203,5 @@ def create_app(
 if os.environ.get("TRIBUNAL_SAMPLE_MODE") == "1":
     app = create_app(client=SampleClient(), models=sample_models, sample_mode=True)
 else:
-    app = create_app()
+    key = read_key()
+    app = create_app(client=OpenRouterClient(key) if key else None)

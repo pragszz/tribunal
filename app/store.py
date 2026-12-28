@@ -25,7 +25,11 @@ CREATE TABLE IF NOT EXISTS runs (
     first_verdict TEXT NOT NULL CHECK (first_verdict IN ('JUSTIFIED', 'NOT JUSTIFIED')),
     status TEXT NOT NULL CHECK (status IN ('running', 'complete', 'failed')),
     failed_participant TEXT,
-    failure TEXT
+    failure TEXT,
+    final_verdict TEXT CHECK (final_verdict IN ('JUSTIFIED', 'NOT JUSTIFIED')),
+    final_reason TEXT,
+    started_from TEXT REFERENCES runs (id),
+    CHECK ((final_verdict IS NULL) = (final_reason IS NULL))
 );
 CREATE TABLE IF NOT EXISTS parts (
     run_id TEXT NOT NULL REFERENCES runs (id),
@@ -48,6 +52,15 @@ class Part:
 
 
 @dataclass(frozen=True)
+class RelatedRun:
+    """A run of the same charge sheet that this run started from, or that started from it."""
+
+    id: str
+    version: int
+    status: str
+
+
+@dataclass(frozen=True)
 class Run:
     id: str
     created_at: str
@@ -57,12 +70,19 @@ class Run:
     status: str
     failed_participant: str | None
     failure: str | None
+    final_verdict: str | None
+    final_reason: str | None
+    related: tuple["RelatedRun", ...]
     parts: dict[str, Part]
     speeches: dict[str, Speech]
     rulings: dict[str, Ruling]
 
 
 class RunNotFound(LookupError):
+    pass
+
+
+class JudgmentRefused(ValueError):
     pass
 
 
@@ -85,21 +105,27 @@ class Store:
             db.close()
 
     def create_run(
-        self, sheet: ChargeSheet, version: int, models: Mapping[str, str], first_verdict: str
+        self,
+        sheet: ChargeSheet,
+        version: int,
+        models: Mapping[str, str],
+        first_verdict: str,
+        started_from: str | None = None,
     ) -> str:
         if first_verdict not in ALLOWED_VERDICTS:
             raise ValueError("The first verdict must be JUSTIFIED or NOT JUSTIFIED")
         run_id = secrets.token_urlsafe(16)
         with self._open() as db:
             db.execute(
-                "INSERT INTO runs (id, created_at, version, charge_sheet, first_verdict, status)"
-                " VALUES (?, ?, ?, ?, ?, 'running')",
+                "INSERT INTO runs (id, created_at, version, charge_sheet, first_verdict,"
+                " started_from, status) VALUES (?, ?, ?, ?, ?, ?, 'running')",
                 (
                     run_id,
                     datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     version,
                     sheet.model_dump_json(),
                     first_verdict,
+                    started_from,
                 ),
             )
             db.executemany(
@@ -143,6 +169,20 @@ class Store:
             if changed != 1:
                 raise ValueError("Only a running run with all 7 outputs can be completed")
 
+    def save_judgment(self, run_id: str, verdict: str, reason: str) -> None:
+        """Save the user's final verdict and reason. This can be done once."""
+        reason = reason.strip()
+        if verdict not in ALLOWED_VERDICTS or not reason:
+            raise JudgmentRefused("A final judgment needs a verdict and a reason")
+        with self._open() as db:
+            changed = db.execute(
+                "UPDATE runs SET final_verdict = ?, final_reason = ?"
+                " WHERE id = ? AND status = 'complete' AND final_verdict IS NULL",
+                (verdict, reason, run_id),
+            ).rowcount
+        if changed != 1:
+            raise JudgmentRefused("Only a complete run without a final judgment can be judged")
+
     def fail_run(self, run_id: str, failure: str, participant: str | None = None) -> None:
         with self._open() as db:
             self._fail(db, run_id, failure, participant)
@@ -178,6 +218,11 @@ class Store:
                 row["participant"]: row
                 for row in db.execute("SELECT * FROM parts WHERE run_id = ?", (run_id,))
             }
+            related = db.execute(
+                "SELECT id, version, status FROM runs WHERE id = ? OR started_from = ?"
+                " ORDER BY created_at, rowid",
+                (run["started_from"], run_id),
+            ).fetchall()
         return Run(
             id=run["id"],
             created_at=run["created_at"],
@@ -187,6 +232,9 @@ class Store:
             status=run["status"],
             failed_participant=run["failed_participant"],
             failure=run["failure"],
+            final_verdict=run["final_verdict"],
+            final_reason=run["final_reason"],
+            related=tuple(RelatedRun(**row) for row in related),
             parts={p.key: Part(rows[p.key]["model"], rows[p.key]["status"]) for p in PARTICIPANTS},
             speeches={
                 a.key: Speech.model_validate_json(rows[a.key]["output"])

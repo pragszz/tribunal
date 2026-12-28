@@ -62,3 +62,45 @@ button:hover { background: #18364f; }
 
 dd { margin: 0.2rem 0 1.2rem; overflow-wrap: anywhere; }
 dd ul { margin: 0; padding-left: 1.2rem; }
+
+/* Choices */
+h2 { font-size: 1.35rem; line-height: 1.25; margin: 2.5rem 0 0.5rem; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { padding: 0; font-weight: 600; }
+.option { display: flex; gap: 0.6rem; align-items: baseline; font-weight: 400; padding: 0.35rem 0; cursor: pointer; }
+.option input { width: auto; margin: 0; }
+h2 + .hint { margin-bottom: 1.25rem; }
+fieldset.field, .field + button { margin-top: 0.75rem; }
+
+/* A trial */
+.sample { margin: 0; padding: 0.6rem 1.25rem; background: #f3d98b; font-weight: 600; }
+main.wide { max-width: 76rem; }
+.wide h1 { max-width: 46rem; font-size: 1.6rem; }
+.narrow { max-width: 46rem; }
+.running { margin: 0 0 1.5rem; padding: 0.8rem 1rem; background: #fff; border-left: 4px solid var(--accent); }
+summary { cursor: pointer; font-weight: 600; }
+details dl { max-width: 46rem; }
+
+.sides, .rulings { display: grid; gap: 1.25rem; align-items: start; }
+.sides > section { display: grid; gap: 1.25rem; }
+.side { margin: 0.5rem 0 0; font-size: 1.1rem; }
+@media (min-width: 44rem) { .sides { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 44rem) { .rulings { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 44rem) and (max-width: 64rem) { .rulings { gap: 0.75rem; } .rulings .card { padding: 0.9rem; } }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1.1rem 1.25rem; min-width: 0; overflow-wrap: anywhere; }
+.card h3 { margin: 0; font-size: 1.15rem; }
+.card h4 { margin: 1.1rem 0 0.2rem; font-size: 1rem; }
+.card p { margin: 0 0 0.5rem; }
+.card ol { margin: 0.5rem 0; padding-left: 1.3rem; }
+.card .about { margin: 0; }
+.card .model, .card .facts, .state { color: var(--muted); font-size: 0.92rem; }
+.card .model { margin-bottom: 0.9rem; }
+.card .position { font-size: 1.1rem; font-weight: 600; }
+/* Both verdicts look the same, so that neither seems to be the right one. */
+.verdict { font-size: 1.25rem; font-weight: 700; }
+
+.before-after { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0.75rem 0; }
+.before-after dd { margin: 0; }
+.wide > .hint { margin-top: 2.5rem; }
+.reason { white-space: pre-wrap; overflow-wrap: anywhere; }

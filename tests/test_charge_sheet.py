@@ -3,7 +3,6 @@
 import html
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.charge_sheet import (
@@ -14,9 +13,7 @@ from app.charge_sheet import (
     load_default,
     to_form,
 )
-from app.main import app
 
-client = TestClient(app)
 NAMES = [field["name"] for field in FIELDS]
 LABELS = {field["name"]: field["label"] for field in FIELDS}
 LISTS = [field["name"] for field in FIELDS if field["kind"] == "list"]
@@ -69,7 +66,18 @@ def test_verdicts_are_fixed():
         )
 
 
-def test_page_is_prefilled_and_editable(form):
+@pytest.fixture
+def client(site):
+    return site()[0]
+
+
+@pytest.fixture
+def start(form):
+    """Everything the start page sends."""
+    return {**form, "version": "1", "first_verdict": "JUSTIFIED"}
+
+
+def test_page_is_prefilled_and_editable(client, form):
     response = client.get("/")
     page = html.unescape(response.text)
     assert response.status_code == 200
@@ -80,52 +88,43 @@ def test_page_is_prefilled_and_editable(form):
     assert "disabled" not in page
 
 
-def test_edited_sheet_is_accepted(form):
-    response = client.post("/charge-sheet", data={**form, "defendant": "Edited name"})
-    assert response.status_code == 200
-    assert "Charge sheet accepted" in response.text
+def test_edited_sheet_is_used_in_the_trial(client, start):
+    response = client.post("/trials", data={**start, "defendant": "Edited name"})
+    assert response.url.path.startswith("/trials/")
     assert "Edited name" in response.text
 
 
-def test_accepted_page_does_not_claim_a_result(form):
-    page = client.post("/charge-sheet", data=form).text
-    assert "no trial has started" in page
-    for verdict in ALLOWED_VERDICTS:
-        assert verdict not in page
-
-
 @pytest.mark.parametrize("name", NAMES)
-def test_incomplete_sheet_names_the_field_and_keeps_the_text(form, name):
+def test_incomplete_sheet_names_the_field_and_keeps_the_text(client, start, name):
     other = "source" if name != "source" else "defendant"
-    data = {**form, name: "", other: "Text the user typed"}
-    response = client.post("/charge-sheet", data=data)
+    data = {**start, name: "", other: "Text the user typed"}
+    response = client.post("/trials", data=data)
     page = html.unescape(response.text)
     assert response.status_code == 422
-    assert "Charge sheet accepted" not in page
     assert f'href="#{name}"' in page
     assert f'id="{name}-error"' in page
     assert page.count('aria-invalid="true"') == 1
     assert "Text the user typed" in page
+    assert page.count(" checked") == 2  # the version and first verdict are kept too
 
 
-def test_empty_submission_names_every_field():
-    page = client.post("/charge-sheet", data={}).text
-    for name in NAMES:
+def test_empty_submission_names_every_field(client):
+    page = client.post("/trials", data={}).text
+    for name in [*NAMES, "version", "first_verdict"]:
         assert f'id="{name}-error"' in page
 
 
-def test_uploaded_file_is_not_accepted_as_text(form):
-    del form["source"]
-    response = client.post(
-        "/charge-sheet", data=form, files={"source": ("source.txt", b"HBO")}
-    )
+def test_uploaded_file_is_not_accepted_as_text(client, start):
+    del start["source"]
+    response = client.post("/trials", data=start, files={"source": ("source.txt", b"HBO")})
     assert response.status_code == 422
     assert 'id="source-error"' in response.text
 
 
-def test_submitted_html_is_shown_as_text(form):
+def test_submitted_html_is_shown_as_text(client, start):
     script = "<script>alert(1)</script>"
-    accepted = client.post("/charge-sheet", data={**form, "defendant": script})
-    rejected = client.post("/charge-sheet", data={**form, "defendant": script, "source": ""})
+    accepted = client.post("/trials", data={**start, "defendant": script})
+    rejected = client.post("/trials", data={**start, "defendant": script, "source": ""})
+    assert accepted.status_code == 200 and rejected.status_code == 422
     assert script not in accepted.text
     assert script not in rejected.text

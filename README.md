@@ -6,11 +6,11 @@ Four AI advocates argue the case and three AI judges rule on it separately. Thei
 
 ## Status
 
-The charge sheet form works. The trial itself is built in both versions, 1 LLM for all 7 participants and 7 different LLMs, and is tested with a fake model. It is not connected to the pages or to real models yet. The plan is in section 11 of the [specification](docs/SPEC.md).
+The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It is not connected to real models yet, so for now it runs only in sample mode, with placeholder text. The plan is in section 11 of the [specification](docs/SPEC.md).
 
 ## Stack
 
-Python and FastAPI. SQLite and models reached through OpenRouter will be added in later build turns.
+Python and FastAPI. Trials are saved in SQLite. Models reached through OpenRouter will be added in the next build turn.
 
 ## How to run it
 
@@ -19,10 +19,10 @@ You need Python 3.11 or later. In the project folder, run:
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --reload
+TRIBUNAL_SAMPLE_MODE=1 .venv/bin/uvicorn app.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000. No API key is needed yet.
+Then open http://127.0.0.1:8000. No API key is needed in sample mode.
 
 To run the tests:
 

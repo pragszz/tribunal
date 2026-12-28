@@ -57,4 +57,17 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1, 2, 3a and 3b are done: the prefilled charge sheet form, the advocate and judge formats in `app/outputs.py`, the 7 profiles and their prompts in `app/participants.py`, the 2 versions in `app/versions.py` and `app/models.json`, the database in `app/store.py`, and the workflow in `app/workflow.py`, with tests. The workflow runs only in tests, with the fake model in `tests/fakes.py`. The pages do not start runs yet, and no real model is called. The specification is at version 0.5. Next is build turn 4 in section 11 of the specification.
+Build turns 1 to 4 are done. The specification is at version 0.6.
+
+| Part | File |
+|---|---|
+| Charge sheet | `app/charge_sheet.py`, `app/cases/` |
+| Advocate and judge formats | `app/outputs.py` |
+| Participants and prompts | `app/participants.py`, `app/profiles/` |
+| 2 versions and their models | `app/versions.py`, `app/models.json` |
+| Workflow | `app/workflow.py` |
+| Database | `app/store.py` |
+| Pages | `app/main.py`, `app/templates/`, `app/static/` |
+| Sample mode | `app/sample.py`, on only with `TRIBUNAL_SAMPLE_MODE=1` |
+
+No real model is called yet, so outside sample mode a trial cannot start. Next is build turn 5a in section 11 of the specification: the OpenRouter client.

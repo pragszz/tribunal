@@ -1,0 +1,20 @@
+{% macro error_list(title, errors) %}
+<section class="errors" role="alert" aria-labelledby="errors-title">
+  <h2 id="errors-title">{{ title }}</h2>
+  <ul>
+    {% for name, message in errors.items() %}<li><a href="#{{ name }}">{{ message }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endmacro %}
+
+{% macro choice(name, legend, options, values, errors, hint=None) %}
+<fieldset class="field{% if name in errors %} invalid{% endif %}"{% if name in errors %} aria-describedby="{{ name }}-error"{% endif %}>
+  <legend>{{ legend }}</legend>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% if name in errors %}<p class="message" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+  {% for value, label in options %}
+  <label class="option"><input type="radio" name="{{ name }}" value="{{ value }}"{% if loop.first %} id="{{ name }}"{% endif %}{% if values.get(name) == value | string %} checked{% endif %} required> <span>{{ label }}</span></label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}

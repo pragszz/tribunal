@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.5 · 28 December 2026 · Case TRB-JS-001
+Version 0.6 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -55,6 +55,8 @@ The screen never shows a majority, a count of verdicts, an average or a summary 
 9. The user can run the same charge sheet in the other version. [Decided] It is a separate run with its own speeches, rulings and judgments, and the 2 runs link to each other.
 
 The app does not say whether the 2 versions agree. The user compares them.
+
+The final judgment can be saved once. After a failed run, the user can start a new one in either version.
 
 The user's first verdict is never sent to any agent. [Decided]
 
@@ -160,6 +162,8 @@ Fixed boundaries:
 - Prompts are built without knowing the version or the model, so both versions send the same ones.
 - The charge sheet and speeches are sent to the agents as evidence, separate from their instructions, because a user can edit the charge sheet.
 
+**Sample mode** shows the pages with placeholder text instead of real models. It is off unless `TRIBUNAL_SAMPLE_MODE=1` is set, every page then says so, and it must stay off in the deployed app.
+
 Left open to the coding agent: the internal structure of modules, the styling, and how the page receives updates during a run.
 
 ### Models
@@ -252,3 +256,4 @@ The project owner commits after each turn, before the next one starts.
 | 0.3 | 28 December 2026 | Added 2 versions: one LLM for all 7 participants, and 7 different LLMs. This replaces one model for advocates and a stronger one for judges. Chose free hosting, and moved the final deadline to 29 December, 23:55 | The professor clarified the requirement and set the new deadline |
 | 0.4 | 28 December 2026 | Added the type of judgment and the note to the judges to the charge sheet, and stated how prompts are built | The official charge sheet contains both, and every participant must receive the same one |
 | 0.5 | 28 December 2026 | Stated when rulings are saved, and that remaining calls stop after a failure | Decided while building the workflow |
+| 0.6 | 28 December 2026 | Added sample mode, and stated that a judgment is saved once and a failed run can be repeated in either version | Decided while building the pages |

@@ -225,6 +225,46 @@ This project uses Claude Code.
 - The workflow has not been tried with real models. That is turn 5a.
 - The 90-second limit may be too short for some of the 7 models.
 
+## Entry 6: build turn 4, trial and results pages
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `e03eed9`, `Add trial workflow in two versions with failure handling`
+
+**Request:** The project owner confirmed the 7 models proposed in entry 5, then asked for turn 4.
+
+**Specification sections:** 3 (results screen), 4 (user flow), 7 (states and failure), 10 (requirements 4 and 5)
+
+**Changes**
+
+- `app/main.py`: the pages, from starting a trial to the user's judgment and the other version
+- `app/templates/`, `app/static/`: the start page, trial page and message page
+- `app/store.py`: the final judgment, and links between trials of the same charge sheet
+- `app/participants.py`: a short description of each participant for the user, never sent to a model
+- `app/sample.py`: sample mode, with placeholder text instead of models
+- `tests/test_pages.py`, `tests/conftest.py`, `tests/test_charge_sheet.py`: tests
+- `.claude/launch.json`, `docs/SPEC.md` version 0.6, `README.md` and `CLAUDE.md`
+
+**Design choices**
+
+- No version or verdict is selected in advance.
+- Both verdicts have the same colour, so that neither looks like the right answer.
+- A running page replaces only the parts that changed, so a speech does not move while it is being read.
+- The final judgment can be saved once.
+
+**Checks and results**
+
+- All 286 automated tests pass.
+- 12 faults were added on purpose to temporary copies of the code, including a count of verdicts and a missing failure banner. The page tests caught all 12.
+- The agent ran a version 2 trial in the browser in sample mode, saved a judgment, and started version 1 from it. Stopping the server during that trial showed it as "Run failed, no verdict" after the restart.
+- The browser check found that the rulings were stacked in a window 820 pixels wide. The layout was changed, and they now sit side by side there. On a phone they stack in the order A, B, C.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- Anyone with a trial's address can open it and save its final judgment.
+- There is no limit on text length or on runs per day yet. That is turn 5b.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

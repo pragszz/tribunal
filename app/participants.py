@@ -24,6 +24,7 @@ class Participant:
     name: str
     role: Literal["advocate", "judge"]
     stands_for: str
+    about: str  # for the user, in plain words. Never sent to a model.
 
     @property
     def profile(self) -> str:
@@ -31,15 +32,40 @@ class Participant:
 
 
 ADVOCATES = (
-    Participant("jon-snow", "Jon Snow", "advocate", "Defence"),
-    Participant("tyrion-lannister", "Tyrion Lannister", "advocate", "Defence"),
-    Participant("daenerys-targaryen", "Daenerys Targaryen", "advocate", "Prosecution"),
-    Participant("grey-worm", "Grey Worm", "advocate", "Prosecution"),
+    Participant("jon-snow", "Jon Snow", "advocate", "Defence", "Speaks for himself"),
+    Participant("tyrion-lannister", "Tyrion Lannister", "advocate", "Defence", "Speaks for Jon"),
+    Participant(
+        "daenerys-targaryen",
+        "Daenerys Targaryen",
+        "advocate",
+        "Prosecution",
+        "Speaks for herself",
+    ),
+    Participant("grey-worm", "Grey Worm", "advocate", "Prosecution", "Speaks for Daenerys"),
 )
 JUDGES = (
-    Participant("judge-a", "Judge A", "judge", "Duty and right"),
-    Participant("judge-b", "Judge B", "judge", "Harm and liberty"),
-    Participant("judge-c", "Judge C", "judge", "Power and responsibility"),
+    Participant(
+        "judge-a",
+        "Judge A",
+        "judge",
+        "Duty and right",
+        "Asks whether everyone could follow the rule Jon acted on. Based on Kant.",
+    ),
+    Participant(
+        "judge-b",
+        "Judge B",
+        "judge",
+        "Harm and liberty",
+        "Asks which choice was likely to be better for everyone. Based on Mill.",
+    ),
+    Participant(
+        "judge-c",
+        "Judge C",
+        "judge",
+        "Power and responsibility",
+        "Asks who used violence instead of shared power, and who must answer for it. "
+        "Based on Arendt.",
+    ),
 )
 PARTICIPANTS = ADVOCATES + JUDGES
 

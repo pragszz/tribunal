@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% import "form_parts.html" as parts %}
+{% block head %}<meta name="robots" content="noindex">
+  {% if run.status == "running" %}<script src="/static/trial.js" defer></script>
+  <noscript><meta http-equiv="refresh" content="5"></noscript>{% endif %}{% endblock %}
+{% block title %}{% if errors %}Error: {% endif %}{{ {"running": "Trial in progress", "complete": "Rulings", "failed": "Trial failed"}[run.status] }} · The Tribunal{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+
+{% macro model_name(key) %}<p class="model">Played by {{ run.parts[key].model }}</p>{% endmacro %}
+
+{% macro points(items) %}
+<ol>
+  {% for item in items %}<li><p>{{ item.point }}</p><p class="facts"><strong>Facts:</strong> {{ item.facts }}</p></li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro rebuttal(title, item) %}
+<h4>{{ title }}</h4>
+<p>{{ item.point }}</p>
+<p><strong>Answer:</strong> {{ item.answer }}</p>
+{% endmacro %}
+
+{% macro advocate_card(advocate) %}
+{% set part = run.parts[advocate.key] %}
+{% set speech = run.speeches.get(advocate.key) %}
+<article class="card" id="{{ advocate.key }}" data-live>
+  <h3>{{ advocate.name }}</h3>
+  <p class="about">{{ advocate.about }}</p>
+  {{ model_name(advocate.key) }}
+  {% if speech %}
+  <p class="position">{{ speech.position }}</p>
+  {{ points(speech.argument) }}
+  {{ rebuttal("Strongest point against", speech.strongest_point_against) }}
+  <h4>Doubt</h4>
+  <p>{{ speech.doubt }}</p>
+  <h4>Closing</h4>
+  <p>{{ speech.closing }}</p>
+  {% else %}
+  <p class="state">{{ {"waiting": "Waiting to start", "working": "Preparing a speech…", "failed": "Failed. There is no speech.", "stopped": "Stopped because the trial failed."}[part.status] }}</p>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% block content %}
+<h1>{{ sheet.question }}</h1>
+<p class="intro">Version {{ run.version }}: {{ "one LLM plays all 7 participants" if run.version == 1 else "7 different LLMs, one for each participant" }}</p>
+
+<div id="status" role="status" data-status="{{ run.status }}" data-live>
+  {% if run.status == "running" %}
+  <p class="running">{% if run.speeches | length < 4 %}The advocates are preparing. {{ run.speeches | length }} of 4 speeches are ready.{% else %}All 4 speeches are ready. The judges are deciding, and their rulings will appear together.{% endif %}</p>
+  {% elif run.status == "failed" %}
+  <div class="errors">
+    <h2>Run failed, no verdict</h2>
+    <p>{{ run.failure }}</p>
+    <p>{% if run.speeches %}Finished speeches are still shown below. {% endif %}No ruling is shown, even if a judge had finished.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if errors %}{{ parts.error_list("Something is missing", errors) }}{% endif %}
+
+<details>
+  <summary>Charge sheet</summary>
+  <dl>
+    {% for field in fields %}
+    <dt>{{ field.label }}</dt>
+    <dd>{% if field.kind == "list" %}<ul>{% for item in sheet[field.name] %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}{{ sheet[field.name] }}{% endif %}</dd>
+    {% endfor %}
+  </dl>
+</details>
+
+<section aria-labelledby="arguments-title">
+  <h2 id="arguments-title">The arguments</h2>
+  <div class="sides">
+    {% for side in ["Defence", "Prosecution"] %}
+    <section aria-labelledby="{{ side | lower }}">
+      <h3 class="side" id="{{ side | lower }}">{{ side }}</h3>
+      {% for advocate in advocates if advocate.stands_for == side %}{{ advocate_card(advocate) }}{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="rulings-title">
+  <h2 id="rulings-title">The rulings</h2>
+  <p class="hint">Each judge ruled alone, by a different standard, without seeing the other rulings.</p>
+  <div class="rulings">
+    {% for judge in judges %}
+    {% set part = run.parts[judge.key] %}
+    {% set ruling = run.rulings.get(judge.key) %}
+    <article class="card" id="{{ judge.key }}" data-live>
+      <h3>{{ judge.name }}: {{ judge.stands_for | lower }}</h3>
+      <p class="about">{{ judge.about }}</p>
+      {{ model_name(judge.key) }}
+      {% if ruling %}
+      <p class="verdict">{{ ruling.verdict }}</p>
+      <h4>Main principle</h4>
+      <p>{{ ruling.main_principle }}</p>
+      <h4>Reasons</h4>
+      {{ points(ruling.reasons) }}
+      {{ rebuttal("Strongest objection", ruling.strongest_objection) }}
+      <h4>Doubt that could change this ruling</h4>
+      <p>{{ ruling.doubt }}</p>
+      {% elif run.status == "failed" %}
+      <p class="state">{{ {"done": "Finished, but not shown because the trial failed.", "failed": "Failed. There is no ruling.", "stopped": "Stopped because the trial failed."}[part.status] }}</p>
+      {% else %}
+      <p class="state">{{ {"waiting": "Waiting for the speeches", "working": "Deciding…", "done": "Finished. Waiting for the other judges."}[part.status] }}</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% if run.status == "complete" %}
+<section class="narrow" id="judgment" aria-labelledby="judgment-title">
+  <h2 id="judgment-title">Your judgment</h2>
+  {% if run.final_verdict %}
+  <dl class="before-after">
+    <div><dt>Before the trial</dt><dd class="verdict">{{ run.first_verdict }}</dd></div>
+    <div><dt>After the trial</dt><dd class="verdict">{{ run.final_verdict }}</dd></div>
+  </dl>
+  <h3>Your reason</h3>
+  <p class="reason">{{ run.final_reason }}</p>
+  {% else %}
+  <form method="post" action="/trials/{{ run.id }}/judgment" novalidate>
+    {{ parts.choice("final_verdict", "You have read the arguments and the rulings. Was the killing justified?", [(verdicts[0], verdicts[0]), (verdicts[1], verdicts[1])], values, errors, "The judges do not decide this for you. You can save your judgment once.") }}
+    <div class="field{% if 'final_reason' in errors %} invalid{% endif %}">
+      <label for="final_reason">Your reason</label>
+      {% if "final_reason" in errors %}<p class="message" id="final_reason-error">{{ errors.final_reason }}</p>{% endif %}
+      <textarea id="final_reason" name="final_reason" rows="5" required{% if "final_reason" in errors %} aria-invalid="true" aria-describedby="final_reason-error"{% endif %}>
+{{ values.get("final_reason", "") }}</textarea>
+    </div>
+    <button type="submit">Save my judgment</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if again or run.related %}
+<section class="narrow" aria-labelledby="again-title">
+  <h2 id="again-title">{{ "Run the other version" if run.status == "complete" else "Other trials of this charge sheet" if run.status == "running" else "Try again" }}</h2>
+  {% if run.related %}
+  <p>Trials of the same charge sheet:</p>
+  <ul>
+    {% for other in run.related %}<li><a href="/trials/{{ other.id }}">Version {{ other.version }}</a> ({{ {"running": "in progress", "complete": "complete", "failed": "failed"}[other.status] }})</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if again %}
+  <form method="post" action="/trials/{{ run.id }}/again" novalidate>
+    <p>This starts a new trial of the same charge sheet, with new speeches and rulings.</p>
+    {% if again | length == 1 %}
+    <input type="hidden" name="version" value="{{ again[0] }}">
+    {% else %}
+    {{ parts.choice("version", "Version", [(1, "Version 1: one LLM plays all 7 participants"), (2, "Version 2: 7 different LLMs, one for each participant")], values, errors) }}
+    {% endif %}
+    {{ parts.choice("first_verdict", "Before the new trial, was the killing justified?", [(verdicts[0], verdicts[0]), (verdicts[1], verdicts[1])], values, errors) }}
+    <button type="submit">{% if again | length == 1 %}Run version {{ again[0] }}{% else %}Start a new trial{% endif %}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<p class="hint">Anyone with this page's address can open this trial. Saved trials may be lost when the app restarts, so copy anything you want to keep.</p>
+{% endblock %}

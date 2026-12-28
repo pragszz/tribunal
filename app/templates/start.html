@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "form_parts.html" as parts %}
+{% block title %}{% if errors %}Error: {% endif %}Start a trial · The Tribunal{% endblock %}
+{% block content %}
+<h1>Was Jon Snow justified in killing Daenerys Targaryen?</h1>
+<p class="intro">Four advocates will argue the case and three judges will rule on it separately. The final judgment is yours.</p>
+
+{% if errors %}{{ parts.error_list("The trial cannot start yet", errors) }}{% endif %}
+
+<form method="post" action="/trials" novalidate>
+  <h2>1. Check the charge sheet</h2>
+  <p class="hint">Every participant receives this text. You can edit it, but the advocates and judges are written for this case.</p>
+  {% for field in fields %}
+  {% set name = field.name %}
+  {% set described = [] %}
+  {% if field.kind == "list" %}{% set _ = described.append(name ~ "-hint") %}{% endif %}
+  {% if name in errors %}{% set _ = described.append(name ~ "-error") %}{% endif %}
+  <div class="field{% if name in errors %} invalid{% endif %}">
+    <label for="{{ name }}">{{ field.label }}</label>
+    {% if field.kind == "list" %}<p class="hint" id="{{ name }}-hint">Write one item on each line.</p>{% endif %}
+    {% if name in errors %}<p class="message" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+    {% if field.kind == "line" %}
+    <input id="{{ name }}" name="{{ name }}" value="{{ values.get(name, '') }}" required{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}{% if name in errors %} aria-invalid="true"{% endif %}>
+    {% else %}
+    <textarea id="{{ name }}" name="{{ name }}" rows="{{ 12 if field.kind == 'list' else 3 }}" required{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}{% if name in errors %} aria-invalid="true"{% endif %}>
+{{ values.get(name, '') }}</textarea>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p class="verdicts">Each judge must choose <strong>JUSTIFIED</strong> or <strong>NOT JUSTIFIED</strong>. This cannot be changed.</p>
+
+  <h2>2. Choose who plays the participants</h2>
+  {{ parts.choice("version", "Version", [(1, "Version 1: one LLM plays all 7 participants"), (2, "Version 2: 7 different LLMs, one for each participant")], values, errors, "Everything else is the same. You can run the other version afterwards.") }}
+
+  <h2>3. Give your first verdict</h2>
+  {{ parts.choice("first_verdict", "Before you read any argument, was the killing justified?", [(verdicts[0], verdicts[0]), (verdicts[1], verdicts[1])], values, errors, "The advocates and judges never see your answer.") }}
+
+  <button type="submit">Start the trial</button>
+</form>
+{% endblock %}

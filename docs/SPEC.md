@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.2 · 23 December 2026 · Case TRB-JS-001
+Version 0.3 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -14,6 +14,8 @@ Labels show where each decision came from:
 The Tribunal helps a person weigh a hard decision: was Jon Snow justified in killing Daenerys Targaryen? Four advocates argue, three judges rule separately, and the user makes the final judgment. [Course]
 
 The app must never give one combined answer. One tidy verdict would invite the user to trust the machine. Separate, reasoned verdicts leave the decision with the user. [Course]
+
+The Tribunal has 2 versions in the same repository and the same deployed app. In version 1, one LLM plays all 7 participants. In version 2, 7 different LLMs play them. Everything else is the same, so the only planned difference between the versions is the models. [Course]
 
 ## 2. User
 
@@ -36,17 +38,23 @@ A completed run shows, from top to bottom: [Decided]
 
 On a narrow screen the rulings stack in the order A, B, C. [Decided]
 
+The screen names the version and the model behind each speech and ruling.
+
 The screen never shows a majority, a count of verdicts, an average or a summary of the rulings. [Course]
 
 ## 4. User flow
 
 1. The user opens the app and sees the charge sheet form, already filled in with case TRB-JS-001. Every field can be edited. [Decided]
-2. The user gives a first verdict, before seeing any argument. A reason is not required here. [Decided]
-3. The user starts the run.
-4. Each speech appears as soon as it is finished and valid. [Decided]
-5. When all four speeches are ready, the judges start. The screen shows each judge's status, but no ruling. [Decided]
-6. When all three rulings are valid, they appear together. [Decided]
-7. The user records a final verdict and reason.
+2. The user chooses version 1 or version 2. [Decided]
+3. The user gives a first verdict, before seeing any argument. A reason is not required here. [Decided]
+4. The user starts the run.
+5. Each speech appears as soon as it is finished and valid. [Decided]
+6. When all four speeches are ready, the judges start. The screen shows each judge's status, but no ruling. [Decided]
+7. When all three rulings are valid, they appear together. [Decided]
+8. The user records a final verdict and reason.
+9. The user can run the same charge sheet in the other version. [Decided] It is a separate run with its own speeches, rulings and judgments, and the 2 runs link to each other.
+
+The app does not say whether the 2 versions agree. The user compares them.
 
 The user's first verdict is never sent to any agent. [Decided]
 
@@ -61,6 +69,7 @@ The user's first verdict is never sent to any agent. [Decided]
 - No judge ever receives another judge's ruling. [Course]
 - No advocate receives another advocate's speech. [Course]
 - Agents within one stage run at the same time. [Decided]
+- Both versions use the same workflow, charge sheet, profiles, prompts, formats, limits and model settings. [Course]
 - The charge sheet is copied into the run when it starts, so later edits cannot change a past run. [Decided]
 
 ## 6. Data formats
@@ -136,7 +145,7 @@ One Python FastAPI server serves the web pages, runs the workflow and stores res
 
 **Why this stack:** a single server has few parts to understand and check. It can carry on with a run that takes a minute or more, and SQLite needs no separate database service.
 
-**The cost of this choice:** the host must provide a persistent disk, otherwise past runs are lost when the app restarts.
+**The cost of this choice:** the app will use free hosting, which may not keep files. Past runs can then be lost when the app restarts, and the app tells the user so. [Decided] Keeping them would need a host with a persistent disk.
 
 Fixed boundaries:
 
@@ -150,16 +159,23 @@ Left open to the coding agent: the internal structure of modules, the styling, a
 
 ### Models
 
-Advocates share one model and judges share a stronger one. Both names are set in configuration. [Decided]
+| Version | Models |
+|---|---|
+| 1. One LLM | The same LLM plays all 4 advocates and all 3 judges |
+| 2. Seven LLMs | Each of the 7 participants is played by a different LLM |
 
-All judges use the same model, so differences between their rulings are more likely to come from their profiles than from the model.
+- All model names are set in configuration. The app refuses to start a version 2 run unless its 7 model names are all different.
+- The models are mid-priced and, for version 2, come from 7 different companies. [Decided]
+- If a model is unavailable, the run fails. The app never replaces it with another model, because that would change which version was run.
+- The call log records the model that OpenRouter reports for each reply.
 
 ### Access, cost and secrets
 
 - Anyone can use the deployed app, up to a daily limit on runs. [Decided]
 - The limit is 10 runs a day across all users, reset at midnight India time, and can be changed in configuration. [Decided]
+- A run of either version counts as 1 run.
 - A run makes between 7 and 14 model calls when it completes, because each agent can be asked twice.
-- At the limit, the app says when runs reopen. Past runs can still be opened.
+- At the limit, the app says when runs reopen. Past runs that are still stored can be opened.
 - Each run has a hard-to-guess address. There is no public list of runs. [Decided]
 - The OpenRouter key is kept in an environment variable and never committed.
 
@@ -168,7 +184,7 @@ All judges use the same model, so differences between their rulings are more lik
 - User accounts
 - Cases other than TRB-JS-001. The form can be edited, but the seven agent profiles are written for this case.
 - Conversation with the agents
-- Any combined verdict, score or recommendation
+- Any combined verdict, score or recommendation, within a version or across the 2 versions
 
 ## 10. Definition of done
 
@@ -185,11 +201,14 @@ Each line can be checked by someone other than the builder.
 
 Further checks for this design:
 
+- Both versions run in the same deployed app. [Course]
+- A test confirms that version 1 uses 1 model for all 7 participants, and that version 2 uses 7 different models.
+- A test confirms that, given the same charge sheet and speeches, both versions send identical prompts.
 - The first verdict is saved before the run and never appears in a prompt.
 - The final verdict cannot be saved without a reason.
 - The run after the daily limit is refused.
 - No API key appears in the repository or its history.
-- A person reads at least one complete run and compares its claims with the agreed facts.
+- A person reads at least one complete run of each version and compares its claims with the agreed facts.
 
 ## 11. Build order
 
@@ -202,19 +221,22 @@ The project owner commits after each turn, before the next one starts.
 **23 December**
 
 2. Advocate and judge formats, with tests and no model calls
-3. Workflow
-   - 3a: the 7 agent profiles and their prompts
-   - 3b: the workflow, database and every failure path, with a fake model client
-4. First verdict, results screen and the user's final judgment
 
-**24 December, due 23:59**
+**28 December**
+
+3. Workflow
+   - 3a: the 7 agent profiles and their prompts, from the updated asset pack
+   - 3b: the workflow in 2 versions, the database and every failure path, with a fake model client
+4. Choice of version, first verdict, results screen and the user's final judgment
+
+**29 December, due 23:55**
 
 5. OpenRouter
-   - 5a: the client, call log and first real run
+   - 5a: the client, call log and first real run of each version
    - 5b: daily run limit and text length limits
 6. Final version
    - 6a: deployment
-   - 6b: review of a real run, and final audit trail
+   - 6b: review of a real run of each version, and final audit trail
 
 ## 12. Changes to this specification
 
@@ -222,3 +244,4 @@ The project owner commits after each turn, before the next one starts.
 |---|---|---|---|
 | 0.1 | 22 December 2026 | First version | Written backwards from the finished results screen |
 | 0.2 | 23 December 2026 | Build order split into smaller turns with dates, and turn 2 moved from the checkpoint to 23 December | Turn 2 was not built before the checkpoint, and smaller turns are easier to review |
+| 0.3 | 28 December 2026 | Added 2 versions: one LLM for all 7 participants, and 7 different LLMs. This replaces one model for advocates and a stronger one for judges. Chose free hosting, and moved the final deadline to 29 December, 23:55 | The professor clarified the requirement and set the new deadline |

@@ -110,6 +110,41 @@ This project uses Claude Code.
 - Code cannot check whether the facts given are true. A person reviews that in turn 6b.
 - The retry after a bad reply is part of turn 3b.
 
+## Entry 3: 2 versions added to the specification
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `6c8ac5e`, `Added Turn 2`
+
+**Request:** The professor clarified that the Tribunal must be built in 2 versions, in the same repository and the same deployed app: one LLM for all 7 participants, and 7 different LLMs. The new deadline is 29 December, 23:55.
+
+**Specification sections:** 1, 3, 4, 5, 8, 9, 10, 11
+
+**Decisions by the project owner**
+
+| Topic | Decision |
+|---|---|
+| Running the versions | Choose one, then run the same charge sheet in the other |
+| Models | Mid-priced, from 7 different companies |
+| Hosting | Free, accepting that past runs may be lost |
+
+**Proposed by the agent, to be confirmed by the project owner**
+
+- An unavailable model fails the run and is never replaced.
+- Each run asks for its own first and final verdict.
+- The results screen names the model behind each speech and ruling.
+- The app does not say whether the 2 versions agree.
+
+**Changes:** `docs/SPEC.md` version 0.3, and `CLAUDE.md`. No application code changed.
+
+**Checks and results:** All 131 existing tests still pass.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- The updated asset pack has not been read yet. It may change the charge sheet or the specification.
+- Seven different models may differ in speed. The 90-second limit needs checking in turn 5a.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

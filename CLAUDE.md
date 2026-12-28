@@ -2,6 +2,8 @@
 
 A web app in which 4 advocates argue and 3 judges rule separately on whether Jon Snow was justified in killing Daenerys Targaryen. The user makes the final judgment.
 
+The app has 2 versions. In version 1, one LLM plays all 7 participants. In version 2, 7 different LLMs play them.
+
 Read `docs/SPEC.md` before any change. It is the source of truth. If a request conflicts with it, stop and ask.
 
 ## Firm rules
@@ -13,6 +15,8 @@ Read `docs/SPEC.md` before any change. It is the source of truth. If a request c
 5. Never show rulings from a failed run.
 6. Never commit or log an API key. Read it from `OPENROUTER_API_KEY`.
 7. Only the OpenRouter client module may contact a model. Tests use a fake client and make no network calls.
+8. The 2 versions differ only in their models. They share all other code, profiles, prompts and settings.
+9. Never replace an unavailable model with another one, and never say whether the 2 versions agree.
 
 ## Stack
 
@@ -53,4 +57,4 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1 and 2 are done: the prefilled charge sheet form, and the advocate and judge formats in `app/outputs.py`, with tests. Nothing is saved and no model is called yet. Next is build turn 3a in section 11 of the specification.
+Build turns 1 and 2 are done: the prefilled charge sheet form, and the advocate and judge formats in `app/outputs.py`, with tests. Nothing is saved and no model is called yet. The specification is at version 0.3. Next is build turn 3a in section 11 of the specification.

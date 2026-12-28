@@ -8,6 +8,13 @@
 </section>
 {% endmacro %}
 
+{% macro closed_notice(message) %}
+<section class="closed" aria-labelledby="closed-title">
+  <h2 id="closed-title">No new trials right now</h2>
+  <p>{{ message }}</p>
+</section>
+{% endmacro %}
+
 {% macro choice(name, legend, options, values, errors, hint=None) %}
 <fieldset class="field{% if name in errors %} invalid{% endif %}"{% if name in errors %} aria-describedby="{{ name }}-error"{% endif %}>
   <legend>{{ legend }}</legend>

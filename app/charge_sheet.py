@@ -6,6 +6,8 @@ from typing import Annotated, Mapping
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
+from app.limits import length, too_long
+
 # Fixed by the course. A charge sheet cannot change them.
 ALLOWED_VERDICTS = ("JUSTIFIED", "NOT JUSTIFIED")
 
@@ -46,6 +48,9 @@ FIELDS = (
     {"name": "evidence_rules", "label": "Evidence rules", "kind": "list"},
 )
 
+# The most characters allowed in 1 field of each kind.
+LENGTH_LIMITS = {"line": 200, "text": 1_000, "list": 3_000}
+
 
 def load_default() -> ChargeSheet:
     return ChargeSheet.model_validate(json.loads(DEFAULT_CASE.read_text("utf-8")))
@@ -62,21 +67,30 @@ def to_form(sheet: ChargeSheet) -> dict[str, str]:
 def from_form(form: Mapping[str, str]) -> tuple[ChargeSheet | None, dict[str, str]]:
     """Return the charge sheet, or None with one message for each invalid field."""
     data: dict[str, object] = {}
+    long: dict[str, str] = {}
     for field in FIELDS:
         text = form.get(field["name"], "")
+        limit = LENGTH_LIMITS[field["kind"]]
+        if (size := length(text)) > limit:
+            long[field["name"]] = too_long(field["label"], size, limit)
         if field["kind"] == "list":
             data[field["name"]] = [line for line in text.splitlines() if line.strip()]
         else:
             data[field["name"]] = text
 
+    invalid = set()
     try:
-        return ChargeSheet.model_validate(data), {}
+        sheet = ChargeSheet.model_validate(data)
+        if not long:
+            return sheet, {}
     except ValidationError as error:
         invalid = {item["loc"][0] for item in error.errors()}
 
     messages = {}
     for field in FIELDS:
-        if field["name"] in invalid:
+        if field["name"] in long:
+            messages[field["name"]] = long[field["name"]]
+        elif field["name"] in invalid:
             need = "needs at least 1 item" if field["kind"] == "list" else "is required"
             messages[field["name"]] = f"{field['label']} {need}."
     return None, messages

@@ -57,7 +57,7 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1 to 5a are done. The specification is at version 0.7.
+Build turns 1 to 5b are done. The specification is at version 0.8.
 
 | Part | File |
 |---|---|
@@ -69,6 +69,7 @@ Build turns 1 to 5a are done. The specification is at version 0.7.
 | Database | `app/store.py` |
 | Pages | `app/main.py`, `app/templates/`, `app/static/` |
 | OpenRouter client | `app/openrouter.py`, the only module that contacts a model |
+| Daily limit and text length limits | `app/limits.py`, `LENGTH_LIMITS` in `app/charge_sheet.py` |
 | Sample mode | `app/sample.py`, on only with `TRIBUNAL_SAMPLE_MODE=1` |
 
-Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. Next is build turn 5b in section 11 of the specification: the daily run limit and text length limits.
+Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. Next is build turn 6a in section 11 of the specification: deployment.

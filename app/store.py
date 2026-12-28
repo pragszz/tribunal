@@ -6,13 +6,14 @@ still going or has failed therefore has no ruling that could be shown.
 
 import secrets
 import sqlite3
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timezone
 from pathlib import Path
 
 from app.charge_sheet import ALLOWED_VERDICTS, ChargeSheet
+from app.limits import day_start
 from app.outputs import Ruling, Speech
 from app.participants import ADVOCATES, JUDGES, PARTICIPANTS
 
@@ -114,9 +115,18 @@ class JudgmentRefused(ValueError):
     pass
 
 
+class DailyLimitReached(Exception):
+    pass
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 class Store:
-    def __init__(self, path: Path | str):
+    def __init__(self, path: Path | str, now: Callable[[], datetime] = _utc_now):
         self.path = str(path)
+        self.now = now
         with self._open() as db:
             db.executescript(SCHEMA)
 
@@ -139,17 +149,23 @@ class Store:
         models: Mapping[str, str],
         first_verdict: str,
         started_from: str | None = None,
+        daily_limit: int | None = None,
     ) -> str:
+        """Save a new run. Every run counts towards the limit, including failed ones."""
         if first_verdict not in ALLOWED_VERDICTS:
             raise ValueError("The first verdict must be JUSTIFIED or NOT JUSTIFIED")
         run_id = secrets.token_urlsafe(16)
         with self._open() as db:
+            # Counting and saving are 1 step, so 2 users cannot both take the last run.
+            db.execute("BEGIN IMMEDIATE")
+            if daily_limit is not None and self._count_today(db) >= daily_limit:
+                raise DailyLimitReached
             db.execute(
                 "INSERT INTO runs (id, created_at, version, charge_sheet, first_verdict,"
                 " started_from, status) VALUES (?, ?, ?, ?, ?, ?, 'running')",
                 (
                     run_id,
-                    datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    self._timestamp(self.now()),
                     version,
                     sheet.model_dump_json(),
                     first_verdict,
@@ -162,6 +178,20 @@ class Store:
                 [(run_id, p.key, models[p.key]) for p in PARTICIPANTS],
             )
         return run_id
+
+    def runs_today(self) -> int:
+        """Count the runs started since midnight in India."""
+        with self._open() as db:
+            return self._count_today(db)
+
+    def _count_today(self, db: sqlite3.Connection) -> int:
+        since = self._timestamp(day_start(self.now()))
+        return db.execute("SELECT count(*) FROM runs WHERE created_at >= ?", (since,)).fetchone()[0]
+
+    @staticmethod
+    def _timestamp(moment: datetime) -> str:
+        # Always UTC in 1 format, so that saved times can be compared as text.
+        return moment.astimezone(timezone.utc).isoformat(timespec="seconds")
 
     def set_status(self, run_id: str, participant: str, status: str) -> None:
         with self._open() as db:

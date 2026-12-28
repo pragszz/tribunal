@@ -5,6 +5,7 @@
 <h1>Was Jon Snow justified in killing Daenerys Targaryen?</h1>
 <p class="intro">Four advocates will argue the case and three judges will rule on it separately. The final judgment is yours.</p>
 
+{% if closed %}{{ parts.closed_notice(closed) }}{% endif %}
 {% if errors %}{{ parts.error_list("The trial cannot start yet", errors) }}{% endif %}
 
 <form method="post" action="/trials" novalidate>
@@ -35,6 +36,6 @@
   <h2>3. Give your first verdict</h2>
   {{ parts.choice("first_verdict", "Before you read any argument, was the killing justified?", [(verdicts[0], verdicts[0]), (verdicts[1], verdicts[1])], values, errors, "The advocates and judges never see your answer.") }}
 
-  <button type="submit">Start the trial</button>
+  {% if not closed %}<button type="submit">Start the trial</button>{% endif %}
 </form>
 {% endblock %}

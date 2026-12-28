@@ -19,10 +19,19 @@ from app.charge_sheet import (
     load_default,
     to_form,
 )
+from app.limits import (
+    DAILY_LIMIT,
+    FORM_LIMIT,
+    REASON_LIMIT,
+    length,
+    next_day,
+    read_daily_limit,
+    too_long,
+)
 from app.openrouter import OpenRouterClient, read_key
 from app.participants import ADVOCATES, JUDGES, PARTICIPANTS
 from app.sample import SampleClient, sample_models
-from app.store import JudgmentRefused, Run, RunNotFound, Store
+from app.store import DailyLimitReached, JudgmentRefused, Run, RunNotFound, Store
 from app.versions import VERSIONS, models_for
 from app.workflow import ModelClient, run_trial
 
@@ -49,9 +58,24 @@ def versions_to_run_again(run: Run) -> tuple[int, ...]:
     return tuple(VERSIONS) if run.status == "failed" else ()
 
 
+class FormTooLarge(Exception):
+    pass
+
+
 async def _text_fields(request: Request) -> dict[str, str]:
+    received = 0
+
+    async def receive():
+        nonlocal received
+        message = await request.receive()
+        received += len(message.get("body", b""))
+        if received > FORM_LIMIT:
+            raise FormTooLarge
+        return message
+
+    form = await Request(request.scope, receive).form()
     # Anything that is not text, such as an uploaded file, is ignored.
-    return {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+    return {k: v for k, v in form.items() if isinstance(v, str)}
 
 
 def create_app(
@@ -59,6 +83,7 @@ def create_app(
     client: ModelClient | None = None,
     models: Callable[[int], dict[str, str]] = models_for,
     sample_mode: bool = False,
+    daily_limit: int = DAILY_LIMIT,
 ) -> FastAPI:
     """Build the app. Without a store, it opens the database when the server starts."""
     trials: set[asyncio.Task] = set()
@@ -78,8 +103,26 @@ def create_app(
     )
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
+    def closed_message(saved: Store) -> str | None:
+        """Say when trials reopen, or return None while there are trials left today."""
+        if saved.runs_today() < daily_limit:
+            return None
+        if daily_limit == 0:
+            return "New trials are switched off at the moment. Saved trials can still be opened."
+        opens = next_day(saved.now())
+        return (
+            f"All of today's trials have been used (the daily limit is {daily_limit}). "
+            f"New trials open at midnight India time, at the start of {opens:%A} {opens.day} "
+            f"{opens:%B}. Saved trials can still be opened."
+        )
+
     def page(request: Request, name: str, context: dict, status_code: int = 200):
-        shared = {"versions": VERSIONS, "verdicts": ALLOWED_VERDICTS, "sample_mode": sample_mode}
+        shared = {
+            "versions": VERSIONS,
+            "verdicts": ALLOWED_VERDICTS,
+            "sample_mode": sample_mode,
+            "closed": closed_message(request.app.state.store),
+        }
         return templates.TemplateResponse(
             request, name, {**shared, **context}, status_code=status_code
         )
@@ -117,7 +160,7 @@ def create_app(
         sheet: ChargeSheet,
         version: int,
         first_verdict: str,
-        started_from: str | None = None,
+        run: Run | None = None,
     ):
         if client is None:
             return message_page(
@@ -127,7 +170,15 @@ def create_app(
                 503,
             )
         saved: Store = request.app.state.store
-        run_id = saved.create_run(sheet, version, models(version), first_verdict, started_from)
+        try:
+            run_id = saved.create_run(
+                sheet, version, models(version), first_verdict, run and run.id, daily_limit
+            )
+        except DailyLimitReached:
+            if run:
+                return trial_page(request, run, status_code=429)
+            values = {**to_form(sheet), "version": str(version), "first_verdict": first_verdict}
+            return start_page(request, values, {}, 429)
         trial = asyncio.create_task(run_trial(saved, client, run_id))
         # Without this reference, Python may discard a task before it finishes.
         trials.add(trial)
@@ -141,6 +192,15 @@ def create_app(
             "Run not found",
             "This address is wrong, or the trial was lost when the app restarted.",
             404,
+        )
+
+    @app.exception_handler(FormTooLarge)
+    def form_too_large(request: Request, _: FormTooLarge):
+        return message_page(
+            request,
+            "That is too much text",
+            "Nothing was saved or started. Go back, shorten your text and try again.",
+            413,
         )
 
     @app.get("/", response_class=HTMLResponse)
@@ -166,8 +226,11 @@ def create_app(
         run = saved.get_run(run_id)
         form = await _text_fields(request)
         errors = _verdict_error(form, "final_verdict")
-        if not form.get("final_reason", "").strip():
+        size = length(form.get("final_reason", ""))
+        if size == 0:
             errors["final_reason"] = "Write your reason."
+        elif size > REASON_LIMIT:
+            errors["final_reason"] = too_long("Your reason", size, REASON_LIMIT)
         if errors and run.status == "complete" and run.final_verdict is None:
             return trial_page(request, run, form, errors, 422)
         try:
@@ -194,14 +257,19 @@ def create_app(
         if errors:
             return trial_page(request, run, form, errors, 422)
         return start_trial(
-            request, run.charge_sheet, int(form["version"]), form["first_verdict"], run_id
+            request, run.charge_sheet, int(form["version"]), form["first_verdict"], run
         )
 
     return app
 
 
 if os.environ.get("TRIBUNAL_SAMPLE_MODE") == "1":
-    app = create_app(client=SampleClient(), models=sample_models, sample_mode=True)
+    app = create_app(
+        client=SampleClient(),
+        models=sample_models,
+        sample_mode=True,
+        daily_limit=read_daily_limit(),
+    )
 else:
     key = read_key()
-    app = create_app(client=OpenRouterClient(key) if key else None)
+    app = create_app(client=OpenRouterClient(key) if key else None, daily_limit=read_daily_limit())

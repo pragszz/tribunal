@@ -103,4 +103,6 @@ details dl { max-width: 46rem; }
 .before-after { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0.75rem 0; }
 .before-after dd { margin: 0; }
 .wide > .hint { margin-top: 2.5rem; }
+.closed { background: #fff; border-left: 4px solid #8a6100; padding: 0.9rem 1.1rem; margin: 1.5rem 0; }
+.closed h2 { margin-top: 0; }
 .reason { white-space: pre-wrap; overflow-wrap: anywhere; }

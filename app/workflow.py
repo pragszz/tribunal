@@ -20,7 +20,7 @@ from app.participants import (
 )
 from app.store import Call, Store
 
-TIME_LIMIT = 90.0  # seconds for 1 model call
+TIME_LIMIT = 180.0  # seconds for 1 model call
 ATTEMPTS = 2  # the first reply, and 1 more if its format is wrong
 
 log = logging.getLogger(__name__)

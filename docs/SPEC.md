@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.7 · 28 December 2026 · Case TRB-JS-001
+Version 0.8 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -88,6 +88,8 @@ The user's first verdict is never sent to any agent. [Decided]
 | Note to the judges | Required text |
 | Evidence rules | At least 1 |
 
+Length limits, in characters: 200 for case ID, source, defendant and deceased; 3,000 for each list; 1,000 for the other fields. The user's reason can have 2,000.
+
 The allowed verdicts are always JUSTIFIED and NOT JUSTIFIED, and cannot be edited. [Course]
 
 ### Advocate output [Course]
@@ -131,7 +133,7 @@ Code can check the structure, word limit and allowed verdicts. It cannot check w
 - Speeches already shown stay readable below the failure banner. [Decided]
 - A failed run shows no rulings, even if some judges finished. It says so plainly. [Decided]
 - If a reply does not match its format, the app asks that agent once more. A second bad reply fails the run. [Decided]
-- If a model call returns an error or takes longer than 90 seconds, the run fails without a retry. [Decided]
+- If a model call returns an error or takes longer than 180 seconds, the run fails without a retry. [Decided]
 - If an advocate fails, the judges do not start. [Decided]
 - When one agent fails, model calls that are still going are stopped, so that they cost nothing more.
 - Rulings are saved only when all 3 are valid, in the same step that marks the run complete. A failed run therefore has no rulings, even in the database.
@@ -142,6 +144,7 @@ Code can check the structure, word limit and allowed verdicts. It cannot check w
 Empty and invalid states:
 
 - An incomplete charge sheet cannot be submitted. The form names each missing field and keeps what the user typed.
+- A field with too much text is refused in the same way. The message gives the limit and the current length.
 - An unknown run address shows "Run not found".
 
 ## 8. Architecture
@@ -177,13 +180,15 @@ Left open to the coding agent: the internal structure of modules, the styling, a
 - The models are mid-priced and, for version 2, come from 7 different companies. [Decided]
 - If a model is unavailable, the run fails. The app never replaces it with another model, because that would change which version was run.
 - The call log records the model that OpenRouter reports for each reply.
-- Every call uses the same settings: a JSON reply, low reasoning effort, and at most 8,000 output tokens including reasoning. A model that does not offer low effort may reason more than the others.
+- Every call uses the same settings: a JSON reply, low reasoning effort, and at most 16,000 output tokens including reasoning. A model that does not offer low effort may reason more than the others.
 
 ### Access, cost and secrets
 
 - Anyone can use the deployed app, up to a daily limit on runs. [Decided]
 - The limit is 10 runs a day across all users, reset at midnight India time, and can be changed in configuration. [Decided]
-- A run of either version counts as 1 run.
+- The setting is `TRIBUNAL_DAILY_LIMIT`. 0 switches new runs off, and a value that is not a whole number stops the app from starting.
+- A run of either version counts as 1 run. Failed runs count too, because they can cost money.
+- The count comes from the saved runs. If the host loses the database, the count starts again at 0, so the OpenRouter key also needs its own spending limit.
 - A run makes between 7 and 14 model calls when it completes, because each agent can be asked twice.
 - At the limit, the app says when runs reopen. Past runs that are still stored can be opened.
 - Each run has a hard-to-guess address. There is no public list of runs. [Decided]
@@ -259,3 +264,4 @@ The project owner commits after each turn, before the next one starts.
 | 0.5 | 28 December 2026 | Stated when rulings are saved, and that remaining calls stop after a failure | Decided while building the workflow |
 | 0.6 | 28 December 2026 | Added sample mode, and stated that a judgment is saved once and a failed run can be repeated in either version | Decided while building the pages |
 | 0.7 | 28 December 2026 | Stated the settings used for every model call | Needed to connect real models with the same settings in both versions |
+| 0.8 | 28 December 2026 | Added text length limits and details of the daily limit. Raised the time limit from 90 to 180 seconds and the output limit from 8,000 to 16,000 tokens, for every participant in both versions | Keeps the open app affordable. In the first real trial, 1 model came close to both old limits |

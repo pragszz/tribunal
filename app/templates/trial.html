@@ -58,7 +58,7 @@
   {% endif %}
 </div>
 
-{% if errors %}{{ parts.error_list("Something is missing", errors) }}{% endif %}
+{% if errors %}{{ parts.error_list("Something needs to change", errors) }}{% endif %}
 
 <details>
   <summary>Charge sheet</summary>
@@ -147,7 +147,9 @@
     {% endfor %}
   </ul>
   {% endif %}
-  {% if again %}
+  {% if again and closed %}
+  <p class="closed">{{ closed }}</p>
+  {% elif again %}
   <form method="post" action="/trials/{{ run.id }}/again" novalidate>
     <p>This starts a new trial of the same charge sheet, with new speeches and rulings.</p>
     {% if again | length == 1 %}

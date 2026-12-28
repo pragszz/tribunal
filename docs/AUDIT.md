@@ -323,6 +323,48 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 - `mistralai/mistral-large-4-0` took 58 of its 90 seconds and used 6,897 of 8,000 output tokens. It offers only high reasoning effort or none, so it reasons more than the others. A longer reply would fail a version 2 run.
 - 1 trial of each version is too few to say how often a run fails.
 
+## Entry 8: build turn 5b, limits
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `625f428`, `Connect OpenRouter and log every model call`
+
+**Request:** Complete turn 5b: the daily run limit, text length limits, and the higher model limits proposed after entry 7.
+
+**Specification sections:** 6 (charge sheet), 7 (failure), 8 (access, cost and secrets), 10 (the run after the daily limit is refused)
+
+**Changes**
+
+- `app/limits.py`: the limits, and the day in India time
+- `app/store.py`: counts today's runs and refuses a run over the limit, in 1 step
+- `app/charge_sheet.py`, `app/main.py`: length limits, and a size limit on the whole form
+- `app/templates/`, `app/static/style.css`: a message that says when trials reopen
+- `app/workflow.py`, `app/openrouter.py`: 180 seconds and 16,000 output tokens for each model call
+- `tests/test_limits.py`: tests
+- `docs/SPEC.md` version 0.8, `README.md` and `CLAUDE.md`
+
+**Design choices**
+
+- Failed runs count, because they can cost money.
+- Text that is too long is refused with a message. It is never cut short without telling the user.
+- At the limit, saved trials can still be opened and judged.
+- The new model limits apply to every participant in both versions.
+
+**Checks and results**
+
+- All 334 automated tests pass.
+- 10 faults were added on purpose to temporary copies of the code. The tests caught all 10.
+- The agent checked the pages in the browser in sample mode, with a limit of 1: a field that was too long, a trial, and the message at the limit. This found the wording "1 trials a day", which was corrected.
+- OpenRouter's public list shows that all 7 models allow replies longer than 16,000 tokens.
+- No real trial was run in this turn, so the new model limits have not been tried with real models.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- If the free host loses the database, the daily count starts again at 0. The spending limit on the OpenRouter key is then the only protection.
+- 1 person can use all 10 trials of a day.
+- A model may follow instructions that a user types into the charge sheet.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

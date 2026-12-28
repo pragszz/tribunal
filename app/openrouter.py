@@ -16,7 +16,7 @@ ENV_FILE = Path(__file__).parent.parent / ".env"
 SETTINGS = {
     "response_format": {"type": "json_object"},
     "reasoning": {"effort": "low"},
-    "max_tokens": 8000,  # includes the model's reasoning, and caps the cost of 1 call
+    "max_tokens": 16000,  # includes the model's reasoning, and caps the cost of 1 call
 }
 
 

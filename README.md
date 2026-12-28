@@ -6,7 +6,7 @@ Four AI advocates argue the case and three AI judges rule on it separately. Thei
 
 ## Status
 
-The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It uses real models through OpenRouter. There is no daily limit on trials yet, and the app is not online yet. The plan is in section 11 of the [specification](docs/SPEC.md).
+The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It uses real models through OpenRouter. The app allows 10 trials a day and is not online yet. The plan is in section 11 of the [specification](docs/SPEC.md).
 
 ## Stack
 
@@ -30,7 +30,7 @@ To run real trials, create a file called `.env` with your own OpenRouter key. Gi
 OPENROUTER_API_KEY=your-key-here
 ```
 
-Then start the app without sample mode. Each trial costs money.
+Then start the app without sample mode. Each trial costs money. To change the limit of 10 trials a day, set `TRIBUNAL_DAILY_LIMIT` when you start the app.
 
 ```bash
 .venv/bin/uvicorn app.main:app

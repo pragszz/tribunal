@@ -24,8 +24,10 @@ class ChargeSheet(BaseModel):
     deceased: RequiredText
     what_happened: RequiredText
     question: RequiredText
+    type_of_judgment: RequiredText
     agreed_facts: RequiredItems
     open_questions: RequiredItems
+    note_to_judges: RequiredText
     evidence_rules: RequiredItems
 
 
@@ -37,8 +39,10 @@ FIELDS = (
     {"name": "deceased", "label": "Deceased", "kind": "line"},
     {"name": "what_happened", "label": "What happened", "kind": "text"},
     {"name": "question", "label": "Question", "kind": "text"},
+    {"name": "type_of_judgment", "label": "Type of judgment", "kind": "text"},
     {"name": "agreed_facts", "label": "Agreed facts", "kind": "list"},
     {"name": "open_questions", "label": "Open questions", "kind": "list"},
+    {"name": "note_to_judges", "label": "Note to the judges", "kind": "text"},
     {"name": "evidence_rules", "label": "Evidence rules", "kind": "list"},
 )
 

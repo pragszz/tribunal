@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.3 · 28 December 2026 · Case TRB-JS-001
+Version 0.4 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -80,9 +80,10 @@ The user's first verdict is never sent to any agent. [Decided]
 |---|---|
 | Case ID, source, defendant, deceased | Required text |
 | What happened | Required text |
-| Question | Required text |
+| Question, type of judgment | Required text |
 | Agreed facts | At least 1 |
 | Open questions | At least 1 |
+| Note to the judges | Required text |
 | Evidence rules | At least 1 |
 
 The allowed verdicts are always JUSTIFIED and NOT JUSTIFIED, and cannot be edited. [Course]
@@ -153,7 +154,9 @@ Fixed boundaries:
 - The workflow does not depend on the web pages, so it can be tested without a browser.
 - Each run, its agent outputs and the user's judgments are stored once, in SQLite.
 - The model call log records the agent, model, attempt, duration, tokens, cost and result of each call. It does not store the API key. [Decided]
-- Agent profiles are stored as separate text files, not inside the code. [Decided]
+- Agent profiles are stored as separate text files, not inside the code. [Decided] They use the exact wording of the course's asset pack.
+- Prompts are built without knowing the version or the model, so both versions send the same ones.
+- The charge sheet and speeches are sent to the agents as evidence, separate from their instructions, because a user can edit the charge sheet.
 
 Left open to the coding agent: the internal structure of modules, the styling, and how the page receives updates during a run.
 
@@ -245,3 +248,4 @@ The project owner commits after each turn, before the next one starts.
 | 0.1 | 22 December 2026 | First version | Written backwards from the finished results screen |
 | 0.2 | 23 December 2026 | Build order split into smaller turns with dates, and turn 2 moved from the checkpoint to 23 December | Turn 2 was not built before the checkpoint, and smaller turns are easier to review |
 | 0.3 | 28 December 2026 | Added 2 versions: one LLM for all 7 participants, and 7 different LLMs. This replaces one model for advocates and a stronger one for judges. Chose free hosting, and moved the final deadline to 29 December, 23:55 | The professor clarified the requirement and set the new deadline |
+| 0.4 | 28 December 2026 | Added the type of judgment and the note to the judges to the charge sheet, and stated how prompts are built | The official charge sheet contains both, and every participant must receive the same one |

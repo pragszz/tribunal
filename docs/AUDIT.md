@@ -145,6 +145,46 @@ This project uses Claude Code.
 - The updated asset pack has not been read yet. It may change the charge sheet or the specification.
 - Seven different models may differ in speed. The 90-second limit needs checking in turn 5a.
 
+## Entry 4: build turn 3a, profiles and prompts
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `fea68d8`, `Add two-version requirement to specification`
+
+**Request:** Read the updated asset pack, then build turn 3a.
+
+**Specification sections:** 5 (what each agent receives), 6 (charge sheet), 8 (fixed boundaries), 10 (requirement 2)
+
+**Changes**
+
+- `app/profiles/`: the 7 profiles, in the exact wording of the course's asset pack
+- `app/cases/trb-js-001.json`: the official charge sheet, replacing the reworded one from turn 1
+- `app/charge_sheet.py`: 2 more fields, the type of judgment and the note to the judges
+- `app/participants.py`: the 7 participants, and the prompt each one receives
+- `tests/test_participants.py`: tests
+- `docs/SPEC.md` version 0.4, and `CLAUDE.md`
+
+**Design choices**
+
+- The code that builds prompts has no access to the version, the model or the user's first verdict.
+- A judge's prompt is refused unless it holds exactly 4 advocate speeches. A ruling cannot be passed in.
+- All 3 judges receive the same material in the same order: defence first, then prosecution.
+- The agent added 2 instructions that are not in the pack: write in plain English, and keep each field to 1 to 4 sentences. They are the same for every participant in both versions.
+
+**Checks and results**
+
+- All 165 automated tests pass.
+- 2 new tests failed at first. They expected every question for the judges to end in a question mark, which is not true in the pack. The tests were corrected, not the profiles.
+- A word-for-word comparison confirmed that the 7 profiles match the pack.
+
+**Solved from earlier entries:** the reworded charge sheet (entry 1) and the unread asset pack (entry 3). The pack's only change is the paragraph on 2 versions, which matches the specification.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- Instructions typed into the charge sheet are kept apart from the agents' own instructions, but a model may still follow them.
+- Defence speeches always come first, which may influence the judges.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

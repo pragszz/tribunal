@@ -57,4 +57,4 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1 and 2 are done: the prefilled charge sheet form, and the advocate and judge formats in `app/outputs.py`, with tests. Nothing is saved and no model is called yet. The specification is at version 0.3. Next is build turn 3a in section 11 of the specification.
+Build turns 1, 2 and 3a are done: the prefilled charge sheet form, the advocate and judge formats in `app/outputs.py`, and the 7 profiles and their prompts in `app/participants.py`, with tests. Nothing is saved and no model is called yet. The specification is at version 0.4. Next is build turn 3b in section 11 of the specification.

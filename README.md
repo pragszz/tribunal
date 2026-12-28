@@ -6,7 +6,7 @@ Four AI advocates argue the case and three AI judges rule on it separately. Thei
 
 ## Status
 
-The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It uses real models through OpenRouter. The app allows 10 trials a day and is not online yet. The plan is in section 11 of the [specification](docs/SPEC.md).
+The whole trial works in the browser in both versions: 1 LLM for all 7 participants, or 7 different LLMs. It uses real models through OpenRouter. The app is online at <https://tribunal-cwbp.onrender.com> and allows 10 trials a day. After a quiet period, the first page takes about a minute to load. The plan is in section 11 of the [specification](docs/SPEC.md).
 
 ## Stack
 

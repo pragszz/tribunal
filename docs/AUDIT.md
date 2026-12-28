@@ -394,9 +394,12 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 
 - All 339 automated tests pass.
 - The agent installed the app in a new environment and started it with a fake key and Render's start command, on a local address. The health check, start page and styling loaded, sample mode was off, and the key was not in the log.
-- Render itself has not been tested yet. It will use Python 3.11.11, and the checks here used 3.11.4.
+- After the project owner deployed commit `9325f72` on 29 December 2026, the agent checked the live app without starting a trial:
+  - The start page, styling and health check load, and sample mode is off.
+  - An unknown trial gives the "Run not found" page, and an empty form is refused with an explanation.
+  - The addresses `/.env` and `/tribunal.db` return nothing, and the start page contains no key.
 
-**Deployed address:** to be added after the first deployment
+**Deployed address:** <https://tribunal-cwbp.onrender.com>
 
 **Reviewed by the project owner:** not yet
 
@@ -404,6 +407,7 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 
 - The daily count starts again whenever the free host stops the app. The daily spending limit on the OpenRouter key is the firm limit.
 - A trial is lost if nobody has the app open for about 15 minutes.
+- No trial has been run on the deployed app, so its OpenRouter key has not been tested. This is part of turn 6b.
 
 ## Template for the next entries
 

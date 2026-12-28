@@ -1,0 +1,201 @@
+"""Saved runs, in 1 SQLite database (docs/SPEC.md, sections 7 and 8).
+
+Rulings are written only together with the change to "complete". A run that is
+still going or has failed therefore has no ruling that could be shown.
+"""
+
+import secrets
+import sqlite3
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from app.charge_sheet import ALLOWED_VERDICTS, ChargeSheet
+from app.outputs import Ruling, Speech
+from app.participants import ADVOCATES, JUDGES, PARTICIPANTS
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS runs (
+    id TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    version INTEGER NOT NULL CHECK (version IN (1, 2)),
+    charge_sheet TEXT NOT NULL,
+    first_verdict TEXT NOT NULL CHECK (first_verdict IN ('JUSTIFIED', 'NOT JUSTIFIED')),
+    status TEXT NOT NULL CHECK (status IN ('running', 'complete', 'failed')),
+    failed_participant TEXT,
+    failure TEXT
+);
+CREATE TABLE IF NOT EXISTS parts (
+    run_id TEXT NOT NULL REFERENCES runs (id),
+    participant TEXT NOT NULL,
+    model TEXT NOT NULL,
+    status TEXT NOT NULL
+        CHECK (status IN ('waiting', 'working', 'done', 'failed', 'stopped')),
+    output TEXT,
+    PRIMARY KEY (run_id, participant)
+);
+"""
+
+INTERRUPTED = "The server restarted during the run."
+
+
+@dataclass(frozen=True)
+class Part:
+    model: str
+    status: str
+
+
+@dataclass(frozen=True)
+class Run:
+    id: str
+    created_at: str
+    version: int
+    charge_sheet: ChargeSheet
+    first_verdict: str
+    status: str
+    failed_participant: str | None
+    failure: str | None
+    parts: dict[str, Part]
+    speeches: dict[str, Speech]
+    rulings: dict[str, Ruling]
+
+
+class RunNotFound(LookupError):
+    pass
+
+
+class Store:
+    def __init__(self, path: Path | str):
+        self.path = str(path)
+        with self._open() as db:
+            db.executescript(SCHEMA)
+
+    @contextmanager
+    def _open(self) -> Iterator[sqlite3.Connection]:
+        """Open the database for 1 transaction: all of it is saved, or none."""
+        db = sqlite3.connect(self.path)
+        db.row_factory = sqlite3.Row
+        try:
+            db.execute("PRAGMA foreign_keys = ON")
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def create_run(
+        self, sheet: ChargeSheet, version: int, models: Mapping[str, str], first_verdict: str
+    ) -> str:
+        if first_verdict not in ALLOWED_VERDICTS:
+            raise ValueError("The first verdict must be JUSTIFIED or NOT JUSTIFIED")
+        run_id = secrets.token_urlsafe(16)
+        with self._open() as db:
+            db.execute(
+                "INSERT INTO runs (id, created_at, version, charge_sheet, first_verdict, status)"
+                " VALUES (?, ?, ?, ?, ?, 'running')",
+                (
+                    run_id,
+                    datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    version,
+                    sheet.model_dump_json(),
+                    first_verdict,
+                ),
+            )
+            db.executemany(
+                "INSERT INTO parts (run_id, participant, model, status)"
+                " VALUES (?, ?, ?, 'waiting')",
+                [(run_id, p.key, models[p.key]) for p in PARTICIPANTS],
+            )
+        return run_id
+
+    def set_status(self, run_id: str, participant: str, status: str) -> None:
+        with self._open() as db:
+            db.execute(
+                "UPDATE parts SET status = ? WHERE run_id = ? AND participant = ?",
+                (status, run_id, participant),
+            )
+
+    def save_speech(self, run_id: str, advocate: str, speech: Speech) -> None:
+        with self._open() as db:
+            db.execute(
+                "UPDATE parts SET status = 'done', output = ?"
+                " WHERE run_id = ? AND participant = ?",
+                (speech.model_dump_json(), run_id, advocate),
+            )
+
+    def complete_run(self, run_id: str, rulings: Mapping[str, Ruling]) -> None:
+        """Save all 3 rulings and mark the run complete, in 1 step."""
+        if set(rulings) != {judge.key for judge in JUDGES}:
+            raise ValueError("A complete run needs the ruling of each of the 3 judges")
+        with self._open() as db:
+            db.executemany(
+                "UPDATE parts SET status = 'done', output = ?"
+                " WHERE run_id = ? AND participant = ?",
+                [(ruling.model_dump_json(), run_id, judge) for judge, ruling in rulings.items()],
+            )
+            changed = db.execute(
+                "UPDATE runs SET status = 'complete' WHERE id = ? AND status = 'running'"
+                " AND (SELECT count(*) FROM parts WHERE run_id = runs.id"
+                "      AND status = 'done' AND output IS NOT NULL) = ?",
+                (run_id, len(PARTICIPANTS)),
+            ).rowcount
+            if changed != 1:
+                raise ValueError("Only a running run with all 7 outputs can be completed")
+
+    def fail_run(self, run_id: str, failure: str, participant: str | None = None) -> None:
+        with self._open() as db:
+            self._fail(db, run_id, failure, participant)
+
+    def fail_interrupted_runs(self) -> int:
+        """Mark runs that a server restart cut off. Call once, before serving."""
+        with self._open() as db:
+            ids = [row["id"] for row in db.execute("SELECT id FROM runs WHERE status = 'running'")]
+            for run_id in ids:
+                self._fail(db, run_id, INTERRUPTED, None)
+        return len(ids)
+
+    @staticmethod
+    def _fail(db: sqlite3.Connection, run_id: str, failure: str, participant: str | None) -> None:
+        changed = db.execute(
+            "UPDATE runs SET status = 'failed', failure = ?, failed_participant = ?"
+            " WHERE id = ? AND status = 'running'",
+            (failure, participant, run_id),
+        ).rowcount
+        if changed:
+            db.execute(
+                "UPDATE parts SET status = CASE WHEN participant = ? THEN 'failed'"
+                " ELSE 'stopped' END WHERE run_id = ? AND status IN ('waiting', 'working')",
+                (participant, run_id),
+            )
+
+    def get_run(self, run_id: str) -> Run:
+        with self._open() as db:
+            run = db.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+            if run is None:
+                raise RunNotFound(run_id)
+            rows = {
+                row["participant"]: row
+                for row in db.execute("SELECT * FROM parts WHERE run_id = ?", (run_id,))
+            }
+        return Run(
+            id=run["id"],
+            created_at=run["created_at"],
+            version=run["version"],
+            charge_sheet=ChargeSheet.model_validate_json(run["charge_sheet"]),
+            first_verdict=run["first_verdict"],
+            status=run["status"],
+            failed_participant=run["failed_participant"],
+            failure=run["failure"],
+            parts={p.key: Part(rows[p.key]["model"], rows[p.key]["status"]) for p in PARTICIPANTS},
+            speeches={
+                a.key: Speech.model_validate_json(rows[a.key]["output"])
+                for a in ADVOCATES
+                if rows[a.key]["output"]
+            },
+            rulings={
+                j.key: Ruling.model_validate_json(rows[j.key]["output"])
+                for j in JUDGES
+                if run["status"] == "complete"
+            },
+        )

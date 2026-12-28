@@ -185,6 +185,46 @@ This project uses Claude Code.
 - Instructions typed into the charge sheet are kept apart from the agents' own instructions, but a model may still follow them.
 - Defence speeches always come first, which may influence the judges.
 
+## Entry 5: build turn 3b, workflow in 2 versions
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `5dbcfbf`, `Add agent profiles and prompts from the asset pack`
+
+**Request:** Build turn 3b: the workflow in both versions, the database and every failure path, with a fake model.
+
+**Specification sections:** 5 (workflow), 7 (states and failure), 8 (models), 10 (requirements 2, 3 and 5)
+
+**Changes**
+
+- `app/versions.py`, `app/models.json`: which model plays each participant in each version
+- `app/store.py`: saved runs in SQLite
+- `app/workflow.py`: a run, from the 4 advocates to the 3 judges
+- `tests/fakes.py`: the fake model
+- `tests/test_versions.py`, `tests/test_workflow.py`: tests
+- `docs/SPEC.md` version 0.5, `README.md` and `CLAUDE.md`
+
+**Design choices**
+
+- Both versions use the same workflow code. Only the list of models differs.
+- Rulings are saved only when all 3 are valid, so a failed run has none in the database.
+- When one participant fails, the other calls are stopped.
+- A failure message never includes the text of a technical error, because that text could contain a secret.
+- The 7 models in `app/models.json` were proposed by the agent. The project owner has not confirmed them yet.
+
+**Checks and results**
+
+- All 245 automated tests pass, without network calls.
+- Each of the 7 participants was made to fail in 3 ways (error, timeout, wrong format twice), in both versions: 42 cases. Every run failed and no ruling was saved.
+- A test compared the prompts of the 2 versions. They were identical.
+- 14 faults were added on purpose to temporary copies of the code. The tests caught 13. The fault that was missed removed a second safeguard that hides rulings when an unfinished run is read. A test was added, and it now catches that fault.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- The workflow has not been tried with real models. That is turn 5a.
+- The 90-second limit may be too short for some of the 7 models.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

@@ -57,4 +57,4 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1, 2 and 3a are done: the prefilled charge sheet form, the advocate and judge formats in `app/outputs.py`, and the 7 profiles and their prompts in `app/participants.py`, with tests. Nothing is saved and no model is called yet. The specification is at version 0.4. Next is build turn 3b in section 11 of the specification.
+Build turns 1, 2, 3a and 3b are done: the prefilled charge sheet form, the advocate and judge formats in `app/outputs.py`, the 7 profiles and their prompts in `app/participants.py`, the 2 versions in `app/versions.py` and `app/models.json`, the database in `app/store.py`, and the workflow in `app/workflow.py`, with tests. The workflow runs only in tests, with the fake model in `tests/fakes.py`. The pages do not start runs yet, and no real model is called. The specification is at version 0.5. Next is build turn 4 in section 11 of the specification.

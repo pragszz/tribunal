@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.4 · 28 December 2026 · Case TRB-JS-001
+Version 0.5 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -131,6 +131,8 @@ Code can check the structure, word limit and allowed verdicts. It cannot check w
 - If a reply does not match its format, the app asks that agent once more. A second bad reply fails the run. [Decided]
 - If a model call returns an error or takes longer than 90 seconds, the run fails without a retry. [Decided]
 - If an advocate fails, the judges do not start. [Decided]
+- When one agent fails, model calls that are still going are stopped, so that they cost nothing more.
+- Rulings are saved only when all 3 are valid, in the same step that marks the run complete. A failed run therefore has no rulings, even in the database.
 - A run interrupted by a server restart is marked as failed. [Decided]
 - The user can start a new run with the same charge sheet after a failure. [Decided]
 - A missing or invalid verdict is never replaced with a default. [Course]
@@ -249,3 +251,4 @@ The project owner commits after each turn, before the next one starts.
 | 0.2 | 23 December 2026 | Build order split into smaller turns with dates, and turn 2 moved from the checkpoint to 23 December | Turn 2 was not built before the checkpoint, and smaller turns are easier to review |
 | 0.3 | 28 December 2026 | Added 2 versions: one LLM for all 7 participants, and 7 different LLMs. This replaces one model for advocates and a stronger one for judges. Chose free hosting, and moved the final deadline to 29 December, 23:55 | The professor clarified the requirement and set the new deadline |
 | 0.4 | 28 December 2026 | Added the type of judgment and the note to the judges to the charge sheet, and stated how prompts are built | The official charge sheet contains both, and every participant must receive the same one |
+| 0.5 | 28 December 2026 | Stated when rulings are saved, and that remaining calls stop after a failure | Decided while building the workflow |

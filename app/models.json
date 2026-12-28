@@ -1,0 +1,12 @@
+{
+  "version_1": "openai/gpt-6.1-terra",
+  "version_2": {
+    "jon-snow": "meta/muse-spark-1.3",
+    "tyrion-lannister": "x-ai/grok-4.7",
+    "daenerys-targaryen": "mistralai/mistral-large-4-0",
+    "grey-worm": "qwen/qwen4-max",
+    "judge-a": "openai/gpt-6.1-terra",
+    "judge-b": "google/gemini-4-hydrogen",
+    "judge-c": "anthropic/claude-sonnet-5.6"
+  }
+}

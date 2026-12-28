@@ -6,7 +6,7 @@ Four AI advocates argue the case and three AI judges rule on it separately. Thei
 
 ## Status
 
-The charge sheet form works. The advocates, judges and results are not built yet. The plan is in section 11 of the [specification](docs/SPEC.md).
+The charge sheet form works. The trial itself is built in both versions, 1 LLM for all 7 participants and 7 different LLMs, and is tested with a fake model. It is not connected to the pages or to real models yet. The plan is in section 11 of the [specification](docs/SPEC.md).
 
 ## Stack
 

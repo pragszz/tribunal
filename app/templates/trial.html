@@ -2,7 +2,8 @@
 {% import "form_parts.html" as parts %}
 {% block head %}<meta name="robots" content="noindex">
   {% if run.status == "running" %}<script src="/static/trial.js" defer></script>
-  <noscript><meta http-equiv="refresh" content="5"></noscript>{% endif %}{% endblock %}
+  <noscript><meta http-equiv="refresh" content="5"></noscript>
+  {% else %}<script src="/static/awake.js" defer></script>{% endif %}{% endblock %}
 {% block title %}{% if errors %}Error: {% endif %}{{ {"running": "Trial in progress", "complete": "Rulings", "failed": "Trial failed"}[run.status] }} · The Tribunal{% endblock %}
 {% block main_class %} class="wide"{% endblock %}
 
@@ -164,5 +165,5 @@
 </section>
 {% endif %}
 
-<p class="hint">Anyone with this page's address can open this trial. Saved trials may be lost when the app restarts, so copy anything you want to keep.</p>
+<p class="hint">Anyone with this page's address can open this trial. Trials are not kept for long: this one may be lost when the app restarts, or after about 15 minutes with nobody using the app. Copy anything you want to keep.</p>
 {% endblock %}

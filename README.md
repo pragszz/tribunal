@@ -42,6 +42,12 @@ To run the tests:
 .venv/bin/pytest
 ```
 
+## How it is deployed
+
+`render.yaml` describes the app for [Render](https://render.com)'s free plan. In Render, choose New, then Blueprint, connect this repository and enter the OpenRouter key when asked.
+
+The free plan stops the app after 15 minutes without a visitor. The next visit then takes about a minute, and earlier trials are gone.
+
 ## Documents
 
 - [Specification](docs/SPEC.md): what the app must do, and how each requirement is checked

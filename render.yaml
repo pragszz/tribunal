@@ -1,0 +1,25 @@
+# Deployment on Render's free plan (docs/SPEC.md, section 8).
+services:
+  - type: web
+    name: tribunal
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # 1 process only: it carries out the trials itself.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    # A new deployment deletes saved trials, so changes to documents and tests do not cause one.
+    buildFilter:
+      paths:
+        - app/**
+        - requirements.txt
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: TRIBUNAL_DAILY_LIMIT
+        value: "10"
+      # Render asks for the value. It must never be written here.
+      - key: OPENROUTER_API_KEY
+        sync: false

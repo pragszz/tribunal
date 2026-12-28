@@ -365,6 +365,46 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 - 1 person can use all 10 trials of a day.
 - A model may follow instructions that a user types into the charge sheet.
 
+## Entry 9: build turn 6a, deployment files
+
+**Date and agent:** 28 December 2026, Claude Code
+**Commit before the run:** `8b8bb7e`, `Add daily trial limit and text length limits`
+
+**Request:** Start turn 6a: choose a free host and prepare the deployment files.
+
+**Specification sections:** 8 (architecture, access, cost and secrets), 10 (requirement 6)
+
+**Hosts compared, using their own documentation on 28 December 2026**
+
+| Host | Finding |
+|---|---|
+| Render | Free plan runs FastAPI from a GitHub repository. Stops after 15 idle minutes and then loses its files. **Chosen.** |
+| Hugging Face Spaces | An app like this one needs a paid plan |
+| Koyeb | Free plan has 0.1 of a processor |
+
+**Changes**
+
+- `render.yaml`: the host's settings, without the key
+- `app/main.py`: a health check at `/health`
+- `app/static/awake.js`, `app/templates/trial.html`: an open page of a finished trial keeps the app running for up to 2 hours, and the page says how long trials last
+- `tests/test_deployment.py`: tests
+- `docs/SPEC.md` version 0.9, `README.md` and `CLAUDE.md`
+
+**Checks and results**
+
+- All 339 automated tests pass.
+- The agent installed the app in a new environment and started it with a fake key and Render's start command, on a local address. The health check, start page and styling loaded, sample mode was off, and the key was not in the log.
+- Render itself has not been tested yet. It will use Python 3.11.11, and the checks here used 3.11.4.
+
+**Deployed address:** to be added after the first deployment
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- The daily count starts again whenever the free host stops the app. The daily spending limit on the OpenRouter key is the firm limit.
+- A trial is lost if nobody has the app open for about 15 minutes.
+
 ## Template for the next entries
 
 **Date, agent, commit before the run:**

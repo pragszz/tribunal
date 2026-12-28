@@ -190,7 +190,7 @@ def create_app(
         return message_page(
             request,
             "Run not found",
-            "This address is wrong, or the trial was lost when the app restarted.",
+            "This address is wrong, or the trial was lost when the app restarted or was not used for a while.",
             404,
         )
 
@@ -202,6 +202,11 @@ def create_app(
             "Nothing was saved or started. Go back, shorten your text and try again.",
             413,
         )
+
+    @app.get("/health")
+    def health(request: Request):
+        request.app.state.store.runs_today()  # fails if the database cannot be read
+        return {"status": "ok"}
 
     @app.get("/", response_class=HTMLResponse)
     def show_start(request: Request):

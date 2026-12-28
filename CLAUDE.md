@@ -57,7 +57,7 @@ python3 -m venv .venv
 
 ## Current state
 
-Build turns 1 to 5b are done. The specification is at version 0.8.
+Build turns 1 to 5b are done, and the deployment files of turn 6a are ready. The specification is at version 0.9.
 
 | Part | File |
 |---|---|
@@ -70,6 +70,7 @@ Build turns 1 to 5b are done. The specification is at version 0.8.
 | Pages | `app/main.py`, `app/templates/`, `app/static/` |
 | OpenRouter client | `app/openrouter.py`, the only module that contacts a model |
 | Daily limit and text length limits | `app/limits.py`, `LENGTH_LIMITS` in `app/charge_sheet.py` |
+| Deployment on Render | `render.yaml`. A push that changes `app/` redeploys the app and deletes its trials. |
 | Sample mode | `app/sample.py`, on only with `TRIBUNAL_SAMPLE_MODE=1` |
 
-Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. Next is build turn 6a in section 11 of the specification: deployment.
+Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. Next: the project owner deploys the app, then the pages get their final styling, then build turn 6b in section 11 of the specification.

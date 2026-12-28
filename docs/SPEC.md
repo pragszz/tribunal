@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.8 · 28 December 2026 · Case TRB-JS-001
+Version 0.9 · 28 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -153,7 +153,9 @@ One Python FastAPI server serves the web pages, runs the workflow and stores res
 
 **Why this stack:** a single server has few parts to understand and check. It can carry on with a run that takes a minute or more, and SQLite needs no separate database service.
 
-**The cost of this choice:** the app will use free hosting, which may not keep files. Past runs can then be lost when the app restarts, and the app tells the user so. [Decided] Keeping them would need a host with a persistent disk.
+**The cost of this choice:** the app uses free hosting, which does not keep files. Past runs are lost when the app restarts, and the app tells the user so. [Decided] Keeping them would need a host with a persistent disk.
+
+**Host:** Render's free plan, set up in `render.yaml`. It stops the app after 15 minutes without a visitor, which deletes its runs, and the next visitor waits about 1 minute. An open page of a finished run therefore contacts the app every 5 minutes, for up to 2 hours. Changes to documents and tests do not cause a new deployment.
 
 Fixed boundaries:
 
@@ -188,7 +190,7 @@ Left open to the coding agent: the internal structure of modules, the styling, a
 - The limit is 10 runs a day across all users, reset at midnight India time, and can be changed in configuration. [Decided]
 - The setting is `TRIBUNAL_DAILY_LIMIT`. 0 switches new runs off, and a value that is not a whole number stops the app from starting.
 - A run of either version counts as 1 run. Failed runs count too, because they can cost money.
-- The count comes from the saved runs. If the host loses the database, the count starts again at 0, so the OpenRouter key also needs its own spending limit.
+- The count comes from the saved runs. The free host deletes them whenever the app stops, and the count then starts again at 0. The OpenRouter key therefore also needs its own daily spending limit, which is the firm limit on cost.
 - A run makes between 7 and 14 model calls when it completes, because each agent can be asked twice.
 - At the limit, the app says when runs reopen. Past runs that are still stored can be opened.
 - Each run has a hard-to-guess address. There is no public list of runs. [Decided]
@@ -265,3 +267,4 @@ The project owner commits after each turn, before the next one starts.
 | 0.6 | 28 December 2026 | Added sample mode, and stated that a judgment is saved once and a failed run can be repeated in either version | Decided while building the pages |
 | 0.7 | 28 December 2026 | Stated the settings used for every model call | Needed to connect real models with the same settings in both versions |
 | 0.8 | 28 December 2026 | Added text length limits and details of the daily limit. Raised the time limit from 90 to 180 seconds and the output limit from 8,000 to 16,000 tokens, for every participant in both versions | Keeps the open app affordable. In the first real trial, 1 model came close to both old limits |
+| 0.9 | 28 December 2026 | Chose Render as the free host, and stated what its limits mean for saved runs and the daily count | Needed for deployment |

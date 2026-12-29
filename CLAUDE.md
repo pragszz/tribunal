@@ -75,4 +75,4 @@ Build turns 1 to 6a and the final styling are done, and the app is deployed at h
 | Deployment on Render | `render.yaml`. A push that changes `app/` redeploys the app and deletes its trials. |
 | Sample mode | `app/sample.py`, on only with `TRIBUNAL_SAMPLE_MODE=1` |
 
-Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. No trial has been run on the deployed app yet. Next: build turn 6b in section 11 of the specification.
+Both versions have completed a real trial. Outside sample mode, every trial costs money: ask before starting one. Without a key in `.env` or the environment, trials cannot start. One real trial of each version was run on the deployed app on 29 December 2026 and copied to `docs/trials/`. All build turns are done. Left for the project owner: the reviews in `docs/AUDIT.md` and the submission.

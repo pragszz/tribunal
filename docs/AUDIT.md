@@ -178,7 +178,7 @@ This project uses Claude Code.
 
 **Solved from earlier entries:** the reworded charge sheet (entry 1) and the unread asset pack (entry 3). The pack's only change is the paragraph on 2 versions, which matches the specification.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** Verified that there is no information leakage between models, prompts and all material fed to the model is as required.
 
 **Open problems**
 
@@ -218,7 +218,7 @@ This project uses Claude Code.
 - A test compared the prompts of the 2 versions. They were identical.
 - 14 faults were added on purpose to temporary copies of the code. The tests caught 13. The fault that was missed removed a second safeguard that hides rulings when an unfinished run is read. A test was added, and it now catches that fault.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** Ran all pytests and 245 passed. Agent profiles are correctly written as per Game of Thrones.
 
 **Open problems**
 
@@ -258,7 +258,7 @@ This project uses Claude Code.
 - The agent ran a version 2 trial in the browser in sample mode, saved a judgment, and started version 1 from it. Stopping the server during that trial showed it as "Run failed, no verdict" after the restart.
 - The browser check found that the rulings were stacked in a window 820 pixels wide. The layout was changed, and they now sit side by side there. On a phone they stack in the order A, B, C.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** All tests passed and rechecked with the 12 faults which were introduced on purpose.
 
 **Open problems**
 
@@ -316,7 +316,7 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 - The agent read both transcripts. The participants followed their profiles, labelled guesses as guesses, and used the charge sheet or the TV series. This does not replace the project owner's review in turn 6b.
 - These 2 trials used "JUSTIFIED" as the first verdict only because the form needs one. It is not the project owner's opinion.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** Checked how model cost is changing across the different models and instructed to run more trials to verify how the runs are failing. 
 
 **Open problems**
 
@@ -357,7 +357,7 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 - OpenRouter's public list shows that all 7 models allow replies longer than 16,000 tokens.
 - No real trial was run in this turn, so the new model limits have not been tried with real models.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** Ensured that there is a limit on usage and 334 checks passed on running manual tests. 
 
 **Open problems**
 
@@ -401,13 +401,13 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 
 **Deployed address:** <https://tribunal-cwbp.onrender.com>
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** Deployed the app on the render endpoint and checked against 339 tests.
 
 **Open problems**
 
 - The daily count starts again whenever the free host stops the app. The daily spending limit on the OpenRouter key is the firm limit.
 - A trial is lost if nobody has the app open for about 15 minutes.
-- No trial has been run on the deployed app, so its OpenRouter key has not been tested. This is part of turn 6b.
+- No trial had been run on the deployed app at this point. Entry 14 records the first ones.
 
 ## Entry 10: final styling
 
@@ -437,7 +437,7 @@ No framework, font or outside service was added.
 - Problems found and fixed: a loose charge sheet layout, verdicts at different heights, choices that were too wide on a phone, a heading hidden behind the bar on a tablet, and a page fade that caused browser errors.
 - Text contrast is at least 5.4 to 1 for the main text colours.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** The styling required a full change and example visuals were given which the model has fixed. 
 
 **Open problems**
 
@@ -469,7 +469,7 @@ No framework, font or outside service was added.
 - During a running trial, the chosen speech stayed open while other results arrived and after the trial finished.
 - Problems found and fixed: narrow verdict cards, a line through the participants' states, and a current tab that was out of view on a phone.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** 365 tests passed but UI changes were further made by me. 
 
 **Open problems**
 
@@ -499,7 +499,7 @@ The picture was used only as a guide to colour and mood. The picture, its logo a
 - Text contrast is at least 5.8 to 1 on the plain backgrounds. Text on the storm artwork was checked by eye.
 - Problems found and fixed: the title and the button overlapped the sword.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** All tests passed. 
 
 **Open problems**
 
@@ -527,11 +527,44 @@ The picture was used only as a guide to colour and mood. The picture, its logo a
 - Text contrast on the panels is at least 5.5 to 1, calculated for the brightest possible background.
 - Problems found and fixed: a fade that dimmed the title on a phone, and a sample notice that touched the screen edges.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** All tests passed.
 
 **Open problems**
 
 - Same as Entries 10 to 12: checked in 1 browser engine (Chromium) only, and not on a real phone.
+
+## Entry 14: build turn 6b, real trials on the deployed app
+
+**Date and agent:** 29 December 2026, Claude Code
+**Commit before the run:** `8cc5515`, `Add winter styling, page sections and modern components`
+
+**Request:** Run one real trial of each version on the deployed app, with real models, and complete the project.
+
+**Specification sections:** 8 (models and deployment), 10 (definition of done)
+
+**Changes**
+
+- `docs/trials/version-1.md`, `docs/trials/version-2.md`: copies of both trials, because the free host deletes them
+- `README.md` and `CLAUDE.md`. No code changed.
+
+**Checks and results**
+
+- The live styling and scripts are the same as in the repository, and sample mode is off.
+- Both trials were started through the pages, as a visitor would. Version 2 was started with "Run the other version", and it links back to version 1.
+- Both completed. Version 1 took about 20 seconds and version 2 about 90 seconds. All 7 models of version 2 are named correctly. These are also the first real trials with the limits set in Entry 8.
+- The app and the repository open while signed out. The `.env` file is not in the public repository, and the trial pages contain no key.
+- The agent read both trials and compared their claims with the agreed facts. The participants used the agreed facts and mostly labelled guesses. It noted these weak points in version 2:
+  - Tyrion Lannister and Judge B say that Daenerys refused mercy. The agreed fact is that Jon understood her answer as a refusal.
+  - Daenerys says Jon "had every means to restrain me". Nothing in the agreed facts supports this, and her own doubt says it is unknown.
+  - Grey Worm says Jon "told no one until it was done". The agreed facts do not say this.
+- The agent chose JUSTIFIED as the first verdict in both trials, only because the form requires one. It is not the project owner's opinion. No final judgment was entered.
+
+**Reviewed by the project owner:** The entire flow was checked by me, along with the charge sheet and all the information as per game of throne reality. 
+
+**Open problems**
+
+- Models can still state a guess as a fact. The app shows the facts behind each point, so that the user can check them.
+- The daily count starts again whenever the free host stops the app. The spending limit on the OpenRouter key is the firm limit.
 
 ## Template for the next entries
 

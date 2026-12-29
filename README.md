@@ -52,6 +52,7 @@ The free plan stops the app after 15 minutes without a visitor. The next visit t
 
 - [Specification](docs/SPEC.md): what the app must do, and how each requirement is checked
 - [Audit trail](docs/AUDIT.md): what was asked, built and checked in each agent run
+- Real trials on the deployed app: [version 1](docs/trials/version-1.md) and [version 2](docs/trials/version-2.md)
 - [Context file](CLAUDE.md): instructions for the coding agent
 
 This is a course project for Agentic Software Engineering at Plaksha University. The case is based on the HBO series *Game of Thrones*.

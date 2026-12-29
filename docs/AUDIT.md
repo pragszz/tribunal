@@ -44,7 +44,7 @@ This project uses Claude Code.
 ## Entry 1: build turn 1, charge sheet
 
 **Date and agent:** 22 December 2026, Claude Code
-**Commit before the run:** to be added by the project owner
+**Commit before the run:** f658130, Added Checkpoint Docs
 
 **Request:** Build turn 1 from section 11 of the specification: the app skeleton, charge sheet format and prefilled form, with tests. It followed feedback from the course site's checker, which asked for tests.
 
@@ -138,7 +138,7 @@ This project uses Claude Code.
 
 **Checks and results:** All 131 existing tests still pass.
 
-**Reviewed by the project owner:** All failure checks are working as expected and model names show correctly. 
+**Reviewed by the project owner:** Checked the two versions are as required in the project
 
 **Open problems**
 
@@ -316,7 +316,7 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 - The agent read both transcripts. The participants followed their profiles, labelled guesses as guesses, and used the charge sheet or the TV series. This does not replace the project owner's review in turn 6b.
 - These 2 trials used "JUSTIFIED" as the first verdict only because the form needs one. It is not the project owner's opinion.
 
-**Reviewed by the project owner:** Checked how model cost is changing across the different models and instructed to run more trials to verify how the runs are failing. 
+**Reviewed by the project owner:** Checked how model cost is changing across the different models.
 
 **Open problems**
 

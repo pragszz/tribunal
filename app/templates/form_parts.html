@@ -1,3 +1,5 @@
+{% macro emblem(key, frame) %}<svg class="emblem" aria-hidden="true" focusable="false"><use href="/static/emblems.svg#{{ frame }}"/><use href="/static/emblems.svg#{{ key }}"/></svg>{% endmacro %}
+
 {% macro error_list(title, errors) %}
 <section class="errors" role="alert" aria-labelledby="errors-title">
   <h2 id="errors-title">{{ title }}</h2>
@@ -16,12 +18,16 @@
 {% endmacro %}
 
 {% macro choice(name, legend, options, values, errors, hint=None) %}
-<fieldset class="field{% if name in errors %} invalid{% endif %}"{% if name in errors %} aria-describedby="{{ name }}-error"{% endif %}>
+<fieldset class="field {{ "versions" if name == "version" else "pair" }}{% if name in errors %} invalid{% endif %}"{% if name in errors %} aria-describedby="{{ name }}-error"{% endif %}>
   <legend>{{ legend }}</legend>
   {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
   {% if name in errors %}<p class="message" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
   {% for value, label in options %}
-  <label class="option"><input type="radio" name="{{ name }}" value="{{ value }}"{% if loop.first %} id="{{ name }}"{% endif %}{% if values.get(name) == value | string %} checked{% endif %} required> <span>{{ label }}</span></label>
+  <label class="option"><input type="radio" name="{{ name }}" value="{{ value }}"{% if loop.first %} id="{{ name }}"{% endif %}{% if values.get(name) == value | string %} checked{% endif %} required> <span>{{ label }}</span>{% if name == "version" %}<span class="discs discs-{{ value }}" aria-hidden="true">{% for _ in range(7) %}<i></i>{% endfor %}</span>{% endif %}</label>
   {% endfor %}
 </fieldset>
+{% endmacro %}
+
+{% macro pager(back=None, next=None) %}
+<p class="pager">{% if back %}<a class="back" href="#{{ back[0] }}">Back: {{ back[1] }}</a>{% endif %}{% if next %}<a class="next" href="#{{ next[0] }}">Next: {{ next[1] }}</a>{% endif %}</p>
 {% endmacro %}

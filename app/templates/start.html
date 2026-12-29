@@ -1,22 +1,11 @@
 {% extends "base.html" %}
 {% import "form_parts.html" as parts %}
-{% block title %}{% if errors %}Error: {% endif %}Start a trial · The Tribunal{% endblock %}
-{% block content %}
-<h1>Was Jon Snow justified in killing Daenerys Targaryen?</h1>
-<p class="intro">Four advocates will argue the case and three judges will rule on it separately. The final judgment is yours.</p>
-
-{% if closed %}{{ parts.closed_notice(closed) }}{% endif %}
-{% if errors %}{{ parts.error_list("The trial cannot start yet", errors) }}{% endif %}
-
-<form method="post" action="/trials" novalidate>
-  <h2>1. Check the charge sheet</h2>
-  <p class="hint">Every participant receives this text. You can edit it, but the advocates and judges are written for this case.</p>
-  {% for field in fields %}
+{% macro sheet_field(field) %}
   {% set name = field.name %}
   {% set described = [] %}
   {% if field.kind == "list" %}{% set _ = described.append(name ~ "-hint") %}{% endif %}
   {% if name in errors %}{% set _ = described.append(name ~ "-error") %}{% endif %}
-  <div class="field{% if name in errors %} invalid{% endif %}">
+  <div class="field {{ name }}{% if name in errors %} invalid{% endif %}">
     <label for="{{ name }}">{{ field.label }}</label>
     {% if field.kind == "list" %}<p class="hint" id="{{ name }}-hint">Write one item on each line.</p>{% endif %}
     {% if name in errors %}<p class="message" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
@@ -27,15 +16,67 @@
 {{ values.get(name, '') }}</textarea>
     {% endif %}
   </div>
-  {% endfor %}
-  <p class="verdicts">Each judge must choose <strong>JUSTIFIED</strong> or <strong>NOT JUSTIFIED</strong>. This cannot be changed.</p>
+{% endmacro %}
+{% block title %}{% if errors %}Error: {% endif %}Start a trial · The Tribunal{% endblock %}
+{% block main_class %} class="start"{% if errors %} data-open="{{ errors | first }}"{% endif %}{% endblock %}
+{% block hero %}
+{% if not errors %}
+<div class="hero" id="welcome" data-section>
+  {% include "hero.html" %}
+  <div class="hero-text">
+<h1>Was Jon Snow justified in killing Daenerys Targaryen?</h1>
+<p class="intro">Four advocates will argue the case and three judges will rule on it separately. The final judgment is yours.</p>
+  <p><a class="button" href="#case">{{ "See the case" if closed else "Begin the trial" }}</a></p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if closed %}{{ parts.closed_notice(closed) }}{% endif %}
+{% if errors %}{{ parts.error_list("The trial cannot start yet", errors) }}{% endif %}
 
-  <h2>2. Choose who plays the participants</h2>
+<nav class="tabs" aria-label="Steps" data-nav data-top>
+  <ol>
+    <li><a href="#case">1. The case</a></li>
+    <li><a href="#evidence">2. The evidence</a></li>
+    <li><a href="#players">3. The participants</a></li>
+    <li><a href="#opinion">4. Your first verdict</a></li>
+  </ol>
+</nav>
+
+<form method="post" action="/trials" novalidate class="start-form">
+  <section id="case" data-section>
+  <div class="plate sheet">
+  <h2>1. Check the case</h2>
+  <p class="hint">Every participant receives this charge sheet. You can edit it, but the advocates and judges are written for this case.</p>
+  {% for field in fields[:7] %}{{ sheet_field(field) }}{% endfor %}
+  </div>
+  {{ parts.pager(next=("evidence", "the evidence")) }}
+  </section>
+
+  <section id="evidence" data-section>
+  <div class="plate sheet">
+  <h2>2. Check the evidence</h2>
+  <p class="hint">This is the rest of the charge sheet.</p>
+  {% for field in fields[7:] %}{{ sheet_field(field) }}{% endfor %}
+  <p class="verdicts">Each judge must choose <strong>JUSTIFIED</strong> or <strong>NOT JUSTIFIED</strong>. This cannot be changed.</p>
+  </div>
+  {{ parts.pager(("case", "the case"), ("players", "the participants")) }}
+  </section>
+
+  <section class="choices" id="players" data-section>
+  <h2>3. Choose who plays the participants</h2>
   {{ parts.choice("version", "Version", [(1, "Version 1: one LLM plays all 7 participants"), (2, "Version 2: 7 different LLMs, one for each participant")], values, errors, "Everything else is the same. You can run the other version afterwards.") }}
 
-  <h2>3. Give your first verdict</h2>
+  {{ parts.pager(("evidence", "the evidence"), ("opinion", "your first verdict")) }}
+  </section>
+
+  <section class="choices" id="opinion" data-section>
+  <h2>4. Give your first verdict</h2>
   {{ parts.choice("first_verdict", "Before you read any argument, was the killing justified?", [(verdicts[0], verdicts[0]), (verdicts[1], verdicts[1])], values, errors, "The advocates and judges never see your answer.") }}
 
   {% if not closed %}<button type="submit">Start the trial</button>{% endif %}
+  {{ parts.pager(("players", "the participants")) }}
+  </section>
 </form>
 {% endblock %}

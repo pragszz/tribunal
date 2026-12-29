@@ -65,7 +65,7 @@ This project uses Claude Code.
 - 48 automated tests passed. They cover a valid sheet, each of the 9 fields left blank or missing, fixed verdicts, text kept after an error, and submitted HTML shown as plain text.
 - The agent checked the page in a browser: the prefilled form, an error for a missing defendant, a corrected submission, and the layout at phone width.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** All tests were run by me and 48 tests passed. The charge sheet format is correct and I verified this. 
 
 **Open problems**
 
@@ -102,7 +102,7 @@ This project uses Claude Code.
 - 131 automated tests passed, 83 of them new.
 - 7 faults were added on purpose, one at a time, to a temporary copy of the code. The tests caught all 7. They included a default verdict and a closing of 121 words.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** Verified that agents are returning JSON responses. Checked the test outputs which passed and made sure that necessary error messages appeared. 
 
 **Open problems**
 
@@ -138,7 +138,7 @@ This project uses Claude Code.
 
 **Checks and results:** All 131 existing tests still pass.
 
-**Reviewed by the project owner:** not yet
+**Reviewed by the project owner:** All failure checks are working as expected and model names show correctly. 
 
 **Open problems**
 
@@ -408,6 +408,130 @@ Version 1 cost $0.0426 and version 2 cost $0.0916, $0.1342 in all.
 - The daily count starts again whenever the free host stops the app. The daily spending limit on the OpenRouter key is the firm limit.
 - A trial is lost if nobody has the app open for about 15 minutes.
 - No trial has been run on the deployed app, so its OpenRouter key has not been tested. This is part of turn 6b.
+
+## Entry 10: final styling
+
+**Date and agent:** 29 December 2026, Claude Code
+**Commit before the run:** `402c922`, `Record the deployed address and live checks`
+
+**Request:** Restyle the pages with a look inspired by Game of Thrones and current interface components.
+
+**Specification sections:** 3 (results screen)
+
+**Changes**
+
+- `app/static/style.css`: new styling for every page. No Python code changed.
+- `app/static/emblems.svg`: an original emblem for each of the 7 participants
+- `app/templates/hero.html`: original artwork for the start page
+- `app/templates/`: choice cards, and a bar that shows the state of each participant
+- `tests/test_styling.py`: tests
+- `docs/SPEC.md` version 0.10 and `CLAUDE.md`
+
+No framework, font or outside service was added.
+
+**Checks and results**
+
+- All 356 automated tests pass.
+- The agent put 6 deliberate faults into the styling and pages. The tests caught 5. The sixth, a different style name for each verdict, was missed, so the agent made that test stricter and it now catches the fault.
+- In a browser, the agent checked the start, error, running, complete, judged, failed, closed and "Run not found" pages in sample mode at computer width. It opened the saved real trial of version 2 at computer, tablet and phone widths, and that of version 1 at phone width. This started no paid trial.
+- Problems found and fixed: a loose charge sheet layout, verdicts at different heights, choices that were too wide on a phone, a heading hidden behind the bar on a tablet, and a page fade that caused browser errors.
+- Text contrast is at least 5.4 to 1 for the main text colours.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- The styling was checked in 1 browser engine (Chromium) only, and not on a real phone. The setting that stops movement is tested only in the code.
+- Publishing this change deletes any trials saved on the deployed app.
+
+## Entry 11: separate sections
+
+**Date and agent:** 29 December 2026, Claude Code
+**Commit before the run:** none. Entry 10 was not committed yet, so both entries are in the same commit.
+
+**Request:** "give different sections for each instead of just one scrolling element."
+
+**Specification sections:** 3 (results screen), 4 (user flow)
+
+**Changes**
+
+- Start page: an opening screen, then 4 steps
+- Trial page: separate sections for the arguments, rulings, user's judgment, charge sheet and other version. The arguments show 1 speech at a time. The 3 rulings stay side by side.
+- `app/static/sections.js`: shows 1 section at a time. Without JavaScript, all sections appear on 1 page.
+- `app/static/trial.js`: live updates no longer reset the section that is open
+- `tests/test_sections.py`: tests
+- `docs/SPEC.md` version 0.11 and `CLAUDE.md`
+
+**Checks and results**
+
+- All 365 automated tests pass. The agent put 5 deliberate faults into copies of the pages and styling, and the tests caught all 5.
+- In a browser, the agent went through the start page, a mistake in the form, a running trial, a complete trial and the judgment form in sample mode. It also opened the saved real trial of version 2. This started no paid trial.
+- During a running trial, the chosen speech stayed open while other results arrived and after the trial finished.
+- Problems found and fixed: narrow verdict cards, a line through the participants' states, and a current tab that was out of view on a phone.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- The automated tests check the page structure. The JavaScript was checked only by hand, in 1 browser engine (Chromium).
+
+## Entry 12: winter colour scheme
+
+**Date and agent:** 29 December 2026, Claude Code
+**Commit before the run:** none. Entries 10 and 11 were not committed yet, so all 3 entries are in the same commit.
+
+**Request:** "use this styling scheme", with a promotional picture of a licensed Game of Thrones game.
+
+**Specification sections:** 3 (results screen)
+
+**Changes**
+
+- `app/static/style.css`: steel, white and blue replace stone, parchment and fire. The title uses small capitals between 2 lines.
+- `app/static/storm.svg` (new), `app/templates/hero.html`: original artwork of a storm, an army and a sword
+- `docs/SPEC.md` version 0.12 and `CLAUDE.md`
+
+The picture was used only as a guide to colour and mood. The picture, its logo and its characters are not in the app, because they belong to their owners.
+
+**Checks and results**
+
+- All 366 automated tests pass. No test was added.
+- In a browser, the agent checked the opening screen at computer and phone width, the version step, and a speech, the rulings and the judgment form in the saved real trial of version 2. This started no paid trial.
+- Text contrast is at least 5.8 to 1 on the plain backgrounds. Text on the storm artwork was checked by eye.
+- Problems found and fixed: the title and the button overlapped the sword.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- Same as Entries 10 and 11: checked in 1 browser engine (Chromium) only, and not on a real phone.
+
+## Entry 13: modern components
+
+**Date and agent:** 29 December 2026, Claude Code
+**Commit before the run:** none. Entries 10 to 12 were not committed yet, so all 4 entries are in the same commit.
+
+**Request:** "make the boxes and the text more modern, rounded outlines etc. this is so 2010"
+
+**Specification sections:** 3 (results screen)
+
+**Changes**
+
+- `app/static/style.css`: rewritten with rounded glass panels, pill buttons and tabs, filled form fields, larger choice cards, numbered points and a plain typeface that is already on the user's device
+- `docs/SPEC.md` version 0.13 and `CLAUDE.md`
+
+**Checks and results**
+
+- All 366 automated tests pass. No test was added.
+- In a browser, the agent checked the start page, a mistake in the form and a running trial in sample mode, and the saved real trial of version 2, at computer, tablet and phone widths between them. This started no paid trial.
+- Both verdict choices, and all verdicts shown, have the same computed styling.
+- Text contrast on the panels is at least 5.5 to 1, calculated for the brightest possible background.
+- Problems found and fixed: a fade that dimmed the title on a phone, and a sample notice that touched the screen edges.
+
+**Reviewed by the project owner:** not yet
+
+**Open problems**
+
+- Same as Entries 10 to 12: checked in 1 browser engine (Chromium) only, and not on a real phone.
 
 ## Template for the next entries
 

@@ -3,14 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f14">
   <meta name="referrer" content="same-origin">
   {% block head %}{% endblock %}
   <title>{% block title %}The Tribunal{% endblock %}</title>
+  <script src="/static/sections.js"></script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header><a href="/">The Tribunal</a></header>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="top"><a href="/">The Tribunal</a></header>
   {% if sample_mode %}<p class="sample">Sample mode: all speeches and rulings are placeholder text. No model is used.</p>{% endif %}
-  <main{% block main_class %}{% endblock %}>{% block content %}{% endblock %}</main>
+  {% block hero %}{% endblock %}
+  <main id="content"{% block main_class %}{% endblock %}>{% block content %}{% endblock %}</main>
 </body>
 </html>

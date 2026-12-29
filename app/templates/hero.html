@@ -1,0 +1,36 @@
+{# Original artwork: a sword stands before an army in a snowstorm. The clouds behind it are storm.svg. #}
+<svg class="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="veil" x2="0" y2="1"><stop offset="0" stop-color="#0b1015" stop-opacity=".6"/><stop offset=".35" stop-color="#0b1015" stop-opacity=".5"/><stop offset=".62" stop-color="#0b1015" stop-opacity="0"/></linearGradient>
+    <linearGradient id="mist" x2="0" y2="1"><stop offset="0" stop-color="#c9d7e1" stop-opacity="0"/><stop offset=".6" stop-color="#c9d7e1" stop-opacity=".5"/><stop offset="1" stop-color="#c9d7e1" stop-opacity="0"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop offset="0" stop-color="#0b1015" stop-opacity="0"/><stop offset="1" stop-color="#0b1015"/></linearGradient>
+    <linearGradient id="blade"><stop offset="0" stop-color="#f4fafd"/><stop offset=".49" stop-color="#a9bcc9"/><stop offset=".51" stop-color="#5d7180"/><stop offset="1" stop-color="#93a8b7"/></linearGradient>
+    <radialGradient id="cold"><stop offset="0" stop-color="#e2f4ff"/><stop offset=".25" stop-color="#5cbcff" stop-opacity=".8"/><stop offset="1" stop-color="#2f8fe0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="hush"><stop offset=".6" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+    <mask id="clear"><rect width="1600" height="640" fill="#fff"/><ellipse cx="800" cy="170" rx="620" ry="250" fill="url(#hush)"/></mask>
+    <g id="soldier"><path d="M-9 60C-10 34-9 24-5 21-6 13-4 8 0 8s6 5 5 13c4 3 5 13 4 39z"/><path d="M10 60 13-26l1.5-9 1.5 9L13 60z"/></g>
+  </defs>
+  <rect width="1600" height="640" fill="url(#veil)"/>
+  <path fill="#51636f" d="M0 500 130 430 210 462 330 398 450 470 560 442 700 492 800 480 910 494 1040 440 1150 470 1290 392 1400 458 1490 424 1600 486V640H0z"/>
+  <g fill="#3d4d59">{% for n in range(88) %}<use href="#soldier" transform="translate({{ n * 18.5 }} {{ 492 + n * 5 % 7 }}) scale(.55)"/>{% endfor %}</g>
+  <rect y="430" width="1600" height="190" fill="url(#mist)"/>
+  <g fill="#26333d">{% for n in range(62) %}<use href="#soldier" transform="translate({{ n * 26.4 + 6 }} {{ 518 + n * 7 % 9 }}) scale(.85)"/>{% endfor %}</g>
+  <rect y="490" width="1600" height="150" fill="url(#mist)" opacity=".6"/>
+  <g fill="#111920">{% for n in range(42) %}{% set x = n * 39 + 10 %}{% if x < 640 or x > 960 %}<use href="#soldier" transform="translate({{ x }} {{ 552 + n * 11 % 13 }}) scale(1.35)"/>{% endif %}{% endfor %}</g>
+  <path fill="#6f8391" d="M430 640C570 590 690 574 800 568c120 6 250 24 390 72z"/>
+  <path fill="#dbe6ed" d="M600 600c70-20 130-29 200-32 62 3 120 14 190 34-60-9-130-13-188-13-66 0-136 2-202 11z"/>
+  <g>
+    <path fill="url(#blade)" d="M789 412h22l-3 166h-16z"/>
+    <path fill="#1b252d" stroke="#b9c9d4" stroke-width="2.5" d="M740 398c20 9 100 9 120 0l5 9c-22 11-108 11-130 0z"/>
+    <path fill="#25313a" d="M793 346h14v56h-14z"/><path stroke="#8fa2b0" stroke-width="1.5" d="M793 356l14 6M793 368l14 6M793 380l14 6"/>
+    <circle cx="800" cy="336" r="12" fill="#1b252d" stroke="#b9c9d4" stroke-width="2.5"/>
+    <circle class="glow" cx="800" cy="336" r="34" fill="url(#cold)"/><circle cx="800" cy="336" r="4.5" fill="#e2f4ff"/>
+    <path fill="#eef5f9" d="M764 580c16-11 56-11 72 0-12 6-60 6-72 0z"/>
+  </g>
+  <g class="fall" mask="url(#clear)">
+    {% for n in range(54) %}
+    <circle cx="{{ (n * 617 + 90) % 1600 }}" cy="-10" r="{{ 1.4 + (n * 7 % 5) * 0.65 }}" fill="#f4fafd" opacity="{{ 0.55 + (n % 4) * 0.13 }}" style="--time:{{ 10 + n * 5 % 11 }}s;--start:-{{ n * 3.7 % 21 }}s;--drift:{{ (n * 13 % 120) - 90 }}px;--rest:{{ n * 211 % 560 }}px"/>
+    {% endfor %}
+  </g>
+  <rect y="580" width="1600" height="60" fill="url(#floor)"/>
+</svg>

@@ -1,6 +1,6 @@
 # The Tribunal: specification
 
-Version 0.9 · 28 December 2026 · Case TRB-JS-001
+Version 0.13 · 29 December 2026 · Case TRB-JS-001
 
 This specification was worked out backwards: from the finished results screen, to the workflow that produces it, to the input that starts it, to the checks that prove it works.
 
@@ -29,12 +29,14 @@ This means that:
 
 ## 3. Results screen
 
-A completed run shows, from top to bottom: [Decided]
+A completed run shows these sections, one at a time: [Decided]
 
-1. **The arguments.** Four speeches, two for the defence (Jon Snow, Tyrion Lannister) and two for the prosecution (Daenerys Targaryen, Grey Worm). Each is labelled with its side.
+1. **The arguments.** Four speeches, shown one at a time: two for the defence (Jon Snow, Tyrion Lannister) and two for the prosecution (Daenerys Targaryen, Grey Worm). Each is labelled with its side.
 2. **The rulings.** Three rulings side by side. Each shows its own verdict, main principle, reasons, strongest objection and doubt.
 3. **The user's judgment.** The user chooses JUSTIFIED or NOT JUSTIFIED and writes a reason. Both are required and saved with the run.
 4. **Before and after.** Once the user has judged, the app shows their first opinion beside their final one.
+
+The user can move between sections in any order. The charge sheet and the other version have their own sections. Without JavaScript, all sections appear on one page.
 
 On a narrow screen the rulings stack in the order A, B, C. [Decided]
 
@@ -42,9 +44,11 @@ The screen names the version and the model behind each speech and ruling.
 
 The screen never shows a majority, a count of verdicts, an average or a summary of the rulings. [Course]
 
+**Styling.** The pages use original artwork inspired by the series, with no logos or images from it. The look is a winter storm: dark steel, white light and cold blue. Text sits on dark, rounded glass panels in a plain modern typeface. Blue marks the defence and silver the prosecution. Both verdicts always look the same. A bar shows the state of each participant, but never a verdict. Movement stops for people who ask their device for less of it. [Decided]
+
 ## 4. User flow
 
-1. The user opens the app and sees the charge sheet form, already filled in with case TRB-JS-001. Every field can be edited. [Decided]
+1. The user opens the app and sees the charge sheet form, already filled in with case TRB-JS-001. Every field can be edited. The form has 4 steps: the case, the evidence, the participants and the first verdict. [Decided]
 2. The user chooses version 1 or version 2. [Decided]
 3. The user gives a first verdict, before seeing any argument. A reason is not required here. [Decided]
 4. The user starts the run.
@@ -268,3 +272,7 @@ The project owner commits after each turn, before the next one starts.
 | 0.7 | 28 December 2026 | Stated the settings used for every model call | Needed to connect real models with the same settings in both versions |
 | 0.8 | 28 December 2026 | Added text length limits and details of the daily limit. Raised the time limit from 90 to 180 seconds and the output limit from 8,000 to 16,000 tokens, for every participant in both versions | Keeps the open app affordable. In the first real trial, 1 model came close to both old limits |
 | 0.9 | 28 December 2026 | Chose Render as the free host, and stated what its limits mean for saved runs and the daily count | Needed for deployment |
+| 0.10 | 29 December 2026 | Described the styling, and the bar that shows the state of each participant | The project owner asked for a look inspired by the series |
+| 0.11 | 29 December 2026 | Split the start page into 4 steps and the results screen into sections, with one speech shown at a time | The project owner asked for separate sections instead of one long page |
+| 0.12 | 29 December 2026 | Changed the colours from stone, parchment and fire to a winter storm in steel and blue | The project owner chose this scheme from a reference picture |
+| 0.13 | 29 December 2026 | Replaced the square, frosted steel boxes and serif text with rounded glass panels and a plain typeface | The project owner found the boxes and text dated |
